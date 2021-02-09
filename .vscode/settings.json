@@ -1,0 +1,9 @@
+{
+  "files.associations": {
+    "Fastfile": "ruby",
+    "*.private": "ruby",
+    "Matchfile": "ruby",
+    "Jenkinsfile": "yaml",
+    "cmath": "cpp"
+  }
+}

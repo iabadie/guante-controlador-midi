@@ -4,12 +4,8 @@
 #include <WiFiUdp.h>
 
 #define BUZZER 25
+#define VOLUME 32
 
-const char* ssid     = "Nacho'sHouse";
-const char* password = "Elanal1st4nro1";
-int contconexion = 0;
-
-WiFiUDP Udp;
 MPU6050 mpu6050(Wire);
 
 // void setup()
@@ -102,6 +98,7 @@ MPU6050 mpu6050(Wire);
 //   Udp.endPacket();
 //   delay(5);
 // }
+const int SANITY_CYCLES = 10;
 const float notes[] = {
 // C,  C#,    D,   D#,   E,   F,   F#,   G,   G#,   A,   A#,   B
 // 131, 139, 147, 156, 165, 175, 185, 196, 208, 220, 233, 247, // Octave 3
@@ -111,13 +108,17 @@ const float notes[] = {
 // 329.63, 349.23, 369.99, 392.00, 415.30, 440.00, 466.16, 493.88, 523.25, 554.37, 587.33, 622.25,
 659.25, 698.46, 739.99, 783.99, 830.61, 880.00, 932.33, 987.77, 1046.50, 1108.73, 1174.66, 1244.51
 // 1318.51, 1396.91, 1479.98, 1567.98, 1661.22, 1760.00, 1864.66, 1975.53, 2093.00, 2217.46, 2349.32, 2489.02
+// 660, 740, 831, 880, 932, 988
 };
-const int noteCount = sizeof notes / sizeof notes[0];
+const int noteCount = sizeof notes / sizeof 1;
 
 int freq = 2000;
 int channel = 0;
 int resolution = 8;
-
+const int VOLUME_MIN_VALUE = 100;
+const int VOLUME_MAX_VALUE = 180;
+const int TONE_MIN_VALUE = -50;
+const int TONE_MAX_VALUE = 60;
 void setup() {
   Serial.begin(115200);
   Wire.begin();
@@ -128,26 +129,32 @@ void setup() {
 }
 
 void loop() {
-  float acc = 0;
-  for (int i = 0; i < 10; i = i + 1) {
-    mpu6050.update();
-    acc += mpu6050.getAccX();
+  // VOLUME
+  int volumeValue = 0;
+  for (int i = 0; i < SANITY_CYCLES; i = i + 1) {
+    volumeValue += analogRead(VOLUME) / 10;
   }
-  acc /= 10.0;
-  acc *= 10.0;
+  volumeValue /= SANITY_CYCLES;
+  if (volumeValue < VOLUME_MIN_VALUE) volumeValue = VOLUME_MIN_VALUE;
+  if (volumeValue > VOLUME_MAX_VALUE) volumeValue = VOLUME_MAX_VALUE;
+  float mappedtoVolume = map(volumeValue, VOLUME_MIN_VALUE, VOLUME_MAX_VALUE, 0, 250);
+  // Serial.print("\nVOLUME: ");Serial.print(volumeValue);Serial.print(" -> ");Serial.print(mappedtoVolume);
   
-  // float mappedtoFreq = notes[map(acc, -20, 20, 0, noteCount - 1)];
-  float mappedtoFreq = map(acc, -20, 20, 659, 1245);
-  Serial.print("\nX: ");Serial.print(acc);Serial.print(" -> ");Serial.print(mappedtoFreq);
+  // TONE
+  int toneValue = 0;
+  for (int i = 0; i < SANITY_CYCLES; i = i + 1) {
+    mpu6050.update();
+    toneValue += mpu6050.getAngleX();
+  }
+  toneValue /= SANITY_CYCLES;
+  if (toneValue < TONE_MIN_VALUE) toneValue = TONE_MIN_VALUE;
+  if (toneValue > TONE_MAX_VALUE) toneValue = TONE_MAX_VALUE;
+  float mappedtoFreq = notes[map(toneValue, TONE_MIN_VALUE, TONE_MAX_VALUE, 0, noteCount - 1)];
+  // float mappedtoFreq = map(toneValue, TONE_MIN_VALUE, TONE_MAX_VALUE, 330, 1800);
+  Serial.print("\nNOTE: ");Serial.print(toneValue); Serial.print(" -> ");Serial.print(mappedtoFreq);
+
+  // SOUND GENERATOR
   ledcWriteTone(channel, mappedtoFreq);
-  // delay(5);
-  // for (int dutyCycle = 0; dutyCycle <= 255; dutyCycle=dutyCycle+10){
-  //   ledcWrite(channel, dutyCycle);
-  //   delay(1000);
-  // }
-  // ledcWrite(channel, 125);
-  // for (int freq = 255; freq < 10000; freq = freq + 250){
-  //    ledcWriteTone(channel, freq);
-  //    delay(1000);
-  // }
+  ledcWrite(channel, mappedtoVolume);
+  delay(1);
 }

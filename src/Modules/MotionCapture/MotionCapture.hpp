@@ -1,3 +1,5 @@
+#ifndef MOTION_CAPTURE_HPP
+#define MOTION_CAPTURE_HPP
 #include "Modules/Models/MotionData.hpp"
 
 class MotionCapture {
@@ -7,6 +9,9 @@ class MotionCapture {
     MotionCapture();
     void setupCaptureRange();
     void initializeMotionCapture();
-    MotionDataResult calculateMotion();
-    void test();
+    float calculateDistance();
+    float calculateRotation();
+    MotionDataResult createMotionDataResult(float angle, float distance);
 };
+
+#endif // MOTION_CAPTURE_HPP

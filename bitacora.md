@@ -7,3 +7,23 @@
 - La escala funciona bien, estoy pensando en agregar un botón para hacer octavas y un flex para cambiar la escala.
 - Estoy trabajando con la responsividad. ¡Todavía no logro que se sineta natural y que se pueda cambiar a una nota distinta en la escala sin tener que pasar por el resto. El enfoque que voy a probar es detectar que estoy en una nota distinta y contar una cantidad de ciclos antes de hacerla efectiva, en lugar de contar los ciclos y luego checkear que nota es.
 
+
+#### 09/07/25
+
+- Modifiqué ligeramente el main.cpp para empezar a simular los diferentes estados del dispositivo (siendo estos modo de seleccion, modo de configuración y modo instrumento).
+- Agregué la clase BLEConfig, no revisé bien el código pero mas o menos maneja las caracteristicas que quiero.
+- Cree una app en expo y la estoy configurando para conectar con el esp32 por bluetooth. La app tiene distintas pantallas para configurar el blending, la rotacion y las escalas. todavía estoy WIP con la app. tengo dudas si dejarla en Expo o usar CLI
+- Busqué los componentes que tengo en casa y tengo el sensor flex (pero creo que está roto). Tengo 2 botones y tengo el porta baterias. Aún no hice ninguna conexión pero debería empezar, al menos de una forma sensilla, unirlo a la protoboard o algo. Tengo que comprar un sensor flex.
+
+#### 23/07/25
+
+Estoy trabjando en la app. Configuraré para tener un bluetooth manager, pero estoy teniendo problemas con las benditas dependencias de expo. Luego implemente las vistas de configuración de escalas y de rango de rotación. Pero no las pude probar. La indea es que cuando haga nadar las dependencias, probar agregar el código que falta a la parte del proto y ver que al menos pueda conectar al telefono y compartir información (enviar y recibir)
+
+
+#### 06/08/25
+
+Corregí la app para enviar y recibir info al y desde el prototipo por bluetooth. Solo están las vistas de Distancia y Rotación listas, la de escala la dejo para despues de probar que funcione.
+En el proto, refactoricé varias cosas. ahora el selector de modo maneja quien se ejecuta (config o isntrumento) y configuré el bluetooth. Pareciera estar todo ok, pero hay un error cuando se llama al set_value de la characteristic de distancia. El error parecía que era porque el float era demasiado grande y había un problema al pasarlo a char* y al metodo set_value, pero corregido eso sigue habiendo algun problema. Hay que revisar esto.
+
+#### 19/09/25
+

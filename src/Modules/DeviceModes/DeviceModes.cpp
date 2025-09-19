@@ -1,0 +1,54 @@
+#include "DeviceModes.hpp"
+#include "Modules/BLEConfig/BLEConfig.hpp"
+
+BLEConfig bleConfig = BLEConfig();
+
+DeviceModes::DeviceModes() {}
+
+void DeviceModes::begin(MotionCapture newMotionCapture, InternalMemoryManager internalMemoryManager) {
+  motionCapture = newMotionCapture;
+  memoryManager = internalMemoryManager;
+  newMotionCapture.initializeMotionCapture();
+  bleConfig.begin(&internalMemoryManager);
+  isOnSetup = true;
+}
+
+void DeviceModes::execute() {
+  if (isOnSetup) {
+    onSetupMode();
+  } else {
+    onInstrumentMode();
+  }
+}
+
+// This method will be used to wait for the user to select the mode
+void DeviceModes::onSelectionMode() {
+  
+}
+
+void DeviceModes::onSetupMode() {
+  
+  float distance = motionCapture.calculateDistance();
+  float rotation = motionCapture.calculateRotation();
+  Serial.print("Distance: "); Serial.print(distance); Serial.print(" cm - ");
+  Serial.print("Rotation: "); Serial.print(rotation); Serial.println(" °");
+  String r = String(rotation, 2);
+  String d = String(distance, 2);
+  
+  bleConfig.notifyDistance(d.c_str());
+  bleConfig.notifyRotation(r.c_str());
+  delay(1000);
+}
+
+void DeviceModes::onInstrumentMode() {
+  
+}
+
+// Check this methods
+void DeviceModes::onSetupStart() {
+  
+}
+
+void DeviceModes::onInstrumentStart() {
+  
+}

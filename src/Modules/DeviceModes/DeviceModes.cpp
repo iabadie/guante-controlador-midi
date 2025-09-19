@@ -15,8 +15,10 @@ void DeviceModes::begin(MotionCapture newMotionCapture, InternalMemoryManager in
 
 void DeviceModes::execute() {
   if (isOnSetup) {
+    Serial.println("SETUP MODE Executing...");
     onSetupMode();
   } else {
+    Serial.println("INSTRUMENT MODE Executing...");
     onInstrumentMode();
   }
 }

@@ -10,6 +10,7 @@ InternalMemoryManager* memoryManager;
 
 class WriteCallback : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic* pChar) {
+    Serial.println("OnWrite callback triggered");
     std::string value = pChar->getValue();
 
     if (pChar->getUUID().toString() == CHAR_UUID_DISTANCE_MEAS) {
@@ -35,36 +36,54 @@ BLEConfig::BLEConfig() {}
 void BLEConfig::begin(InternalMemoryManager* interalMemoryManager) {
   Serial.println("INITIALIZING BLEConfig...");
   memoryManager = interalMemoryManager;
-  BLEDevice::init("Ignacio_Abadie_ESP32_Prototype");
+
+  BLEDevice::init("Hand Music Proto");
+
   BLEServer* pServer = BLEDevice::createServer();
+
   BLEService* pService = pServer->createService(SERVICE_UUID);
+
   Serial.println("Services created");
-  // Writeable and Readable Characteristics
-  BLECharacteristic* pCharScaleRange = pService->createCharacteristic(
+    // Writeable and Readable Characteristics
+    
+    BLECharacteristic* pCharScaleRange = pService->createCharacteristic(
     CHAR_UUID_SCALE_RANGE,
     BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_READ
   );
-  Serial.println("Scale Range Char created");
+  
   pCharScaleRange->setCallbacks(new WriteCallback());
+  Serial.println("Scale Range Char created");
+  
+  
   // Características de notificación
+  
   pCharRotation = pService->createCharacteristic(
     CHAR_UUID_ROTATION_MEAS,
     BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
   );
-  Serial.println("Rotation Char created");
   pCharRotation->addDescriptor(new BLE2902());
+
+  Serial.println("Rotation Char created");
+  
   pCharDistance = pService->createCharacteristic(
     CHAR_UUID_DISTANCE_MEAS,
     BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
   );
   pCharDistance->addDescriptor(new BLE2902());
 
+  Serial.println("Distance Char created");
+
+  
   pService->start();
   Serial.print("Service started with UUID: "); Serial.println(pService->getUUID().toString().c_str());
+  
   BLEAdvertising* pAdvertising = BLEDevice::getAdvertising();
+  
   pAdvertising->addServiceUUID(SERVICE_UUID);
+  
   pAdvertising->start();
   Serial.print("Advertising started with UUID: "); Serial.println(SERVICE_UUID);
+  
   Serial.println("BLEConfig INITIALIZED");
 }
 

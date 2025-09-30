@@ -32,8 +32,8 @@ void DeviceModes::onSetupMode() {
   
   float distance = motionCapture.calculateDistance();
   float rotation = motionCapture.calculateRotation();
-  Serial.print("Distance: "); Serial.print(distance); Serial.print(" cm - ");
-  Serial.print("Rotation: "); Serial.print(rotation); Serial.println(" °");
+  // Serial.print("Distance: "); Serial.print(distance); Serial.print(" cm - ");
+  // Serial.print("Rotation: "); Serial.print(rotation); Serial.println(" °");
   String r = String(rotation, 2);
   String d = String(distance, 2);
   

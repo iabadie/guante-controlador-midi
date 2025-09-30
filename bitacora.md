@@ -27,3 +27,9 @@ En el proto, refactoricé varias cosas. ahora el selector de modo maneja quien s
 
 #### 19/09/25
 
+Logré configurar para recibir la información del esp32 y poder mostrarla en el teléfono con la idea de dar una muestra de los valores actuales y así poder configurar desde la aplicación.
+Queda pendiente configurar las características de rotación y rango de escala.
+
+#### 30/09/25
+
+terminé las configuraciones para leer los valores del esp y además ya estoy enviando debidamente la información de la app al esp y almacenando en la data en ka memoria interna del esp. Cone sto completo la aplicación y el ESP ya se comunican bidireccionalmente por lo que puedo escuchar los valores del ESP, configurar a gusto en la aplicación y guardar los cambios en la memoria del ESP. El siguiente paso es utilizar los valores almacenados en la memoria del esp, como parámetros limitantes a la hora de hacer las mediciones y encontrar una forma optima de medir distancia para simular el volumen o el on/off

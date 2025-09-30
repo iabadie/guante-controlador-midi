@@ -1,5 +1,5 @@
 #include "Modules/internalMemoryManager/InternalMemoryManager.hpp"
-// Definiciones de UUIDs
+// Definiciones de UUIDs            
 #define SERVICE_UUID               "d0010000-b5a3-f393-e0a9-e50e24dcca9e"
 #define CHAR_UUID_SCALE            "d0010001-b5a3-f393-e0a9-e50e24dcca9e"
 #define CHAR_UUID_SCALE_RANGE      "d0010002-b5a3-f393-e0a9-e50e24dcca9e"

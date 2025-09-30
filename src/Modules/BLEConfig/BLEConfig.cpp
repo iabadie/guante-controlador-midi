@@ -18,12 +18,13 @@ class WriteCallback : public BLECharacteristicCallbacks {
       Serial.print("Rango de distancia actualizado: "); Serial.println(value.c_str());
     }
     else if (pChar->getUUID().toString() == CHAR_UUID_ROTATION_MEAS) {
-      size_t pos = value.find('-');
+      size_t pos = value.find(' ');
       std::string minRot = value.substr(0, pos);
       std::string maxRot = value.substr(pos + 1);
       memoryManager->writeMinRange(atof(minRot.c_str()));
       memoryManager->writeMaxRange(atof(maxRot.c_str()));
-      Serial.print("Rango de rotación mínimo actualizado: "); Serial.println(value.c_str());
+      Serial.print("Rango de rotación mínimo actualizado: "); Serial.println(minRot.c_str());
+      Serial.print("Rango de rotación máximo actualizado: "); Serial.println(maxRot.c_str());
     } else if (pChar->getUUID().toString() == CHAR_UUID_SCALE_RANGE) {
       memoryManager->writeScalesRange(value.c_str());
       Serial.print("Rango de escala actualizado: "); Serial.println(value.c_str());
@@ -59,17 +60,19 @@ void BLEConfig::begin(InternalMemoryManager* interalMemoryManager) {
   
   pCharRotation = pService->createCharacteristic(
     CHAR_UUID_ROTATION_MEAS,
-    BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
+    BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE
   );
   pCharRotation->addDescriptor(new BLE2902());
 
+  pCharRotation->setCallbacks(new WriteCallback());
   Serial.println("Rotation Char created");
   
   pCharDistance = pService->createCharacteristic(
     CHAR_UUID_DISTANCE_MEAS,
-    BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
+    BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE
   );
   pCharDistance->addDescriptor(new BLE2902());
+  pCharDistance->setCallbacks(new WriteCallback());
 
   Serial.println("Distance Char created");
 

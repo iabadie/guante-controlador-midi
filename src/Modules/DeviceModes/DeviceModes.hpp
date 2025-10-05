@@ -4,6 +4,7 @@
 class DeviceModes {
   private:
     bool isOnSetup = false;
+    bool isOnSelection = true;
     MotionCapture motionCapture;
     InternalMemoryManager memoryManager;
 

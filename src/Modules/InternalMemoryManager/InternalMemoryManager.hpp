@@ -14,18 +14,34 @@
 
 class InternalMemoryManager {
   private:
+    float minRange;
+    float maxRange;
+    float distance;
+    int* scales;
 
   public:
+
+
     InternalMemoryManager();
     void begin();
+
+    void updateVariables(); // method to update instance variables from memory
+
+    // getters
+    float getMinRange();
+    float getMaxRange();
+    float getDistance();
+    int* getScales();
+
+    // Memory read and write
     void writeMinRange(float value);
     void writeMaxRange(float value);
     void writeDistanceRange(float value);
-    void writeScalesRange(const char* scales);
+    void writeScalesRange(const int* scales, size_t count);
     float readMinRange();
     float readMaxRange();
     float readDistanceRange();
-    void readScalesRange(char* scales, size_t size);
+    void readScalesRange(int* buffer, size_t maxCount);
 };
 
 #endif // INTERNAL_MEMORY_MANAGER_HPP

@@ -5,7 +5,37 @@ InternalMemoryManager::InternalMemoryManager() {}
 
 void InternalMemoryManager::begin() {
   EEPROM.begin(EEPROM_SIZE);
+  updateVariables();
 }
+
+// Update method
+void InternalMemoryManager::updateVariables() {
+  minRange = readMinRange();
+  maxRange = readMaxRange();
+  distance = readDistanceRange();
+  readScalesRange(scales, SCALES_RANGE_SIZE);
+}
+
+// Getters
+
+float InternalMemoryManager::getMinRange() {
+  return minRange;
+}
+
+float InternalMemoryManager::getMaxRange() {
+  return maxRange;
+}
+
+float InternalMemoryManager::getDistance() {
+  return distance;
+}
+
+int* InternalMemoryManager::getScales() {
+  return scales;
+}
+
+
+// Memory methods
 
 void InternalMemoryManager::writeMinRange(float value) {
   EEPROM.write(ROTATION_MIN_RANGE_INDEX, value);
@@ -22,10 +52,18 @@ void InternalMemoryManager::writeDistanceRange(float value) {
   EEPROM.commit();
 }
 
-void InternalMemoryManager::writeScalesRange(const char* scales) {
-  for (size_t i = 0; i < SCALES_RANGE_SIZE && scales[i] != '\0'; ++i) {
-    EEPROM.write(SCALES_RANGE_INDEX + i, scales[i]);
+void InternalMemoryManager::writeScalesRange(const int* scales, size_t count) {
+  if (count > SCALES_RANGE_SIZE) count = SCALES_RANGE_SIZE;
+
+  for (size_t i = 0; i < count; ++i) {
+    int value = scales[i];
+    EEPROM.write(SCALES_RANGE_INDEX + i * 2, value & 0xFF);
+    EEPROM.write(SCALES_RANGE_INDEX + i * 2 + 1, (value >> 8) & 0xFF);
   }
+
+  EEPROM.write(SCALES_RANGE_INDEX + count * 2, 0xFF);
+  EEPROM.write(SCALES_RANGE_INDEX + count * 2 + 1, 0xFF); // Final -1 marker
+
   EEPROM.commit();
 }
 
@@ -47,10 +85,17 @@ float InternalMemoryManager::readDistanceRange() {
   return value;
 }
 
-void InternalMemoryManager::readScalesRange(char* scales, size_t size) {
-  for (size_t i = 0; i < size - 1 && i < SCALES_RANGE_SIZE; ++i) {
-    scales[i] = EEPROM.read(SCALES_RANGE_INDEX + i);
-    if (scales[i] == '\0') break;
+void InternalMemoryManager::readScalesRange(int* buffer, size_t maxCount) {
+  for (size_t i = 0; i < maxCount; ++i) {
+    uint8_t low = EEPROM.read(SCALES_RANGE_INDEX + i * 2);
+    uint8_t high = EEPROM.read(SCALES_RANGE_INDEX + i * 2 + 1);
+    int value = (high << 8) | low;
+
+    if (value == 0xFFFF || value == -1) { // this is for the chain end marker
+      buffer[i] = -1;
+      break;
+    }
+
+    buffer[i] = value;
   }
-  scales[size - 1] = '\0';
 }

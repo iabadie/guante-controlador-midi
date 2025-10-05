@@ -10,11 +10,24 @@ void DeviceModes::begin(MotionCapture newMotionCapture, InternalMemoryManager in
   memoryManager = internalMemoryManager;
   newMotionCapture.initializeMotionCapture();
   bleConfig.begin(&internalMemoryManager);
+  onSetupStart();
+}
+
+// Start methods
+void DeviceModes::onSetupStart() {
   isOnSetup = true;
 }
 
+void DeviceModes::onInstrumentStart() {
+  memoryManager.updateVariables();
+  isOnSetup = false;
+}
+
+// Execution selector
 void DeviceModes::execute() {
-  if (isOnSetup) {
+  if (isOnSelection) {
+    onSelectionMode();
+  } else if (isOnSetup) {
     Serial.println("SETUP MODE Executing...");
     onSetupMode();
   } else {
@@ -23,9 +36,12 @@ void DeviceModes::execute() {
   }
 }
 
-// This method will be used to wait for the user to select the mode
+
+// Device operation Modes
+
 void DeviceModes::onSelectionMode() {
-  
+  onSetupStart();
+  delay(10);
 }
 
 void DeviceModes::onSetupMode() {
@@ -43,14 +59,6 @@ void DeviceModes::onSetupMode() {
 }
 
 void DeviceModes::onInstrumentMode() {
-  
+  delay(10);
 }
 
-// Check this methods
-void DeviceModes::onSetupStart() {
-  
-}
-
-void DeviceModes::onInstrumentStart() {
-  
-}

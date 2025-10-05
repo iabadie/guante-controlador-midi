@@ -31,5 +31,4 @@ void setup() {
 
 void loop() { 
   deviceModes.execute();
-  delay(10);
 }

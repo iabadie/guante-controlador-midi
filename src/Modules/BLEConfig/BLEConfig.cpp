@@ -3,10 +3,33 @@
 #include <BLEUtils.h>
 #include <BLEServer.h>
 #include <BLE2902.h>
+#include <sstream>
+#include <vector>
+#include <string>
 
 BLECharacteristic* pCharRotation = nullptr;
 BLECharacteristic* pCharDistance = nullptr;
 InternalMemoryManager* memoryManager;
+
+// HELPER
+// Call delete when using this method
+int* stringToIntArray(const std::string& input, size_t& outCount) {
+  std::stringstream ss(input);
+  std::vector<int> numbers;
+  int num;
+
+  while (ss >> num) {
+    numbers.push_back(num);
+  }
+
+  outCount = numbers.size();
+  int* arr = new int[outCount];
+  for (size_t i = 0; i < outCount; ++i) {
+    arr[i] = numbers[i];
+  }
+
+  return arr;
+}
 
 class WriteCallback : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic* pChar) {
@@ -26,7 +49,11 @@ class WriteCallback : public BLECharacteristicCallbacks {
       Serial.print("Rango de rotación mínimo actualizado: "); Serial.println(minRot.c_str());
       Serial.print("Rango de rotación máximo actualizado: "); Serial.println(maxRot.c_str());
     } else if (pChar->getUUID().toString() == CHAR_UUID_SCALE_RANGE) {
-      memoryManager->writeScalesRange(value.c_str());
+      int myScales[] = {12, 45, 90, 100};
+      size_t count = 0;
+      int* values = stringToIntArray(value, count);
+      memoryManager->writeScalesRange(values, count);
+      delete[] values;
       Serial.print("Rango de escala actualizado: "); Serial.println(value.c_str());
     }
   }

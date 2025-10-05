@@ -10,11 +10,12 @@ void DeviceModes::begin(MotionCapture newMotionCapture, InternalMemoryManager in
   memoryManager = internalMemoryManager;
   newMotionCapture.initializeMotionCapture();
   bleConfig.begin(&internalMemoryManager);
-  onSetupStart();
 }
 
-// Start methods
+// Start method
+
 void DeviceModes::onSetupStart() {
+  isOnSelection = false;
   isOnSetup = true;
 }
 

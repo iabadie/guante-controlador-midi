@@ -14,6 +14,15 @@ void InternalMemoryManager::updateVariables() {
   maxRange = readMaxRange();
   distance = readDistanceRange();
   readScalesRange(scales, SCALES_RANGE_SIZE);
+  Serial.println("Scales array:");
+
+    for (size_t i = 0; i < SCALES_RANGE_SIZE; ++i) {
+        if (scales[i] == -1) break; // marcador de fin de cadena
+        Serial.print(scales[i]);
+        Serial.print(" ");
+    }
+
+    Serial.println(); // salto de línea al final
 }
 
 // Getters
@@ -38,17 +47,17 @@ int* InternalMemoryManager::getScales() {
 // Memory methods
 
 void InternalMemoryManager::writeMinRange(float value) {
-  EEPROM.write(ROTATION_MIN_RANGE_INDEX, value);
+  EEPROM.put(ROTATION_MIN_RANGE_INDEX, value);
   EEPROM.commit();
 }
 
 void InternalMemoryManager::writeMaxRange(float value) {
-  EEPROM.write(ROTATION_MAX_RANGE_INDEX, value);
+  EEPROM.put(ROTATION_MAX_RANGE_INDEX, value);
   EEPROM.commit();
 }
 
 void InternalMemoryManager::writeDistanceRange(float value) {
-  EEPROM.write(DISTANCE_RANGE_INDEX, value);
+  EEPROM.put(DISTANCE_RANGE_INDEX, value);
   EEPROM.commit();
 }
 
@@ -70,6 +79,8 @@ void InternalMemoryManager::writeScalesRange(const int* scales, size_t count) {
 float InternalMemoryManager::readMinRange() {
   float value;
   EEPROM.get(ROTATION_MIN_RANGE_INDEX, value);
+  Serial.println("ACA???");
+  Serial.println(value);
   return value;
 }
 

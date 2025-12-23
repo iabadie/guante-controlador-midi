@@ -1,0 +1,30 @@
+#ifndef SCALES_CONTROLLER_HPP
+#define SCALES_CONTROLLER_HPP
+#include "Modules/Models/MotionData.hpp"
+#include "Modules/InternalMemoryManager/InternalMemoryManager.hpp"
+
+class ScalesController {
+  private:
+    int currentCell = 0;                  // Current note playing
+    int notesCount = 0;
+    float minAngleRange = -20;
+    float maxAngleRange = 20;
+    int * scales;
+    int currentSelectedScale = 0;   // from 0 to 2 (3 circular scales)
+    bool sensorPressed = false;
+
+  public:
+    ScalesController();
+    /**
+     * Setupo method should be called first to configurate the values to use from memory
+     * 
+     * @param internalMemoryManager 
+     * @return * void 
+     */
+    void setup(InternalMemoryManager internalMemoryManager);
+    int getCurrentScale();
+    void checkCurrentScaleState();
+    int getScaleNote(float receivedAngleData);
+};
+
+#endif // SCALES_CONTROLLER_HPP

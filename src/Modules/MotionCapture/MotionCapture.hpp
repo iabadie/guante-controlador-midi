@@ -1,17 +1,16 @@
 #ifndef MOTION_CAPTURE_HPP
 #define MOTION_CAPTURE_HPP
-#include "Modules/Models/MotionData.hpp"
-
 class MotionCapture {
   public:
+    float minAngleRange = -20;
+    float maxAngleRange = 20;
     bool lastSwitchState;
 
     MotionCapture();
-    void setupCaptureRange();
+    void setup();
     void initializeMotionCapture();
     float calculateDistance();
     float calculateRotation();
-    MotionDataResult createMotionDataResult(float angle, float distance);
 };
 
 #endif // MOTION_CAPTURE_HPP

@@ -5,9 +5,12 @@ BLEConfig bleConfig = BLEConfig();
 
 DeviceModes::DeviceModes() {}
 
-void DeviceModes::begin(MotionCapture newMotionCapture, InternalMemoryManager internalMemoryManager) {
+void DeviceModes::begin(MotionCapture newMotionCapture, InternalMemoryManager internalMemoryManager, ScalesController newScalesController, BleMidi newBleMidi) {
   motionCapture = newMotionCapture;
   memoryManager = internalMemoryManager;
+  scalesController = newScalesController;
+  bleMidi = newBleMidi;
+
   newMotionCapture.initializeMotionCapture();
   bleConfig.begin(&internalMemoryManager);
 }
@@ -21,6 +24,7 @@ void DeviceModes::onSetupStart() {
 
 void DeviceModes::onInstrumentStart() {
   memoryManager.updateVariables();
+  scalesController.setup(memoryManager);
   isOnSetup = false;
 }
 
@@ -60,6 +64,16 @@ void DeviceModes::onSetupMode() {
 }
 
 void DeviceModes::onInstrumentMode() {
+  float rotationAngle = motionCapture.calculateRotation();
+  scalesController.checkCurrentScaleState();
+  int scaleNote = scalesController.getScaleNote(rotationAngle);
+  MotionDataResult motionData = {
+    scaleNote,
+    true,
+    0
+  };
+  Serial.print("Note: "); Serial.println(motionData.note);
+  bleMidi.sendNote(motionData);
   delay(10);
 }
 

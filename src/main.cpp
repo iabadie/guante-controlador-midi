@@ -9,15 +9,17 @@ MotionCapture motionCapture = MotionCapture();
 BleMidi blemidi = BleMidi();
 DeviceModes deviceModes = DeviceModes();
 InternalMemoryManager internalMemoryManager = InternalMemoryManager();
+ScalesController scalesController = ScalesController();
 
-int current_mode = -1;
 
 void setup() {
   Serial.begin(115200);
   internalMemoryManager.begin();
-  deviceModes.begin(motionCapture, internalMemoryManager);
+  deviceModes.begin(motionCapture, internalMemoryManager, scalesController, blemidi);
 }
 
 void loop() { 
   deviceModes.execute();
 }
+
+

@@ -33,3 +33,16 @@ Queda pendiente configurar las características de rotación y rango de escala.
 #### 30/09/25
 
 terminé las configuraciones para leer los valores del esp y además ya estoy enviando debidamente la información de la app al esp y almacenando en la data en ka memoria interna del esp. Cone sto completo la aplicación y el ESP ya se comunican bidireccionalmente por lo que puedo escuchar los valores del ESP, configurar a gusto en la aplicación y guardar los cambios en la memoria del ESP. El siguiente paso es utilizar los valores almacenados en la memoria del esp, como parámetros limitantes a la hora de hacer las mediciones y encontrar una forma optima de medir distancia para simular el volumen o el on/off
+
+#### 20/11/25
+
+Hoy trabajé con el sensor touch como interfaz para ejecutar el cambio de escalas. Está funcionando (después tengo que integrarlo bien al esp32 porque ahora está puesto de forma simple). Después creé lo que llamé el SclasController que se va a encargar de leer este sensor, decidir sobre que escala debe estar posicionado y obteniendo la info del snesor de movimiento, calcular que nota debe sonar. Luego se envía por bluetooth. falta refactorizar algunas cosas relacionadas y hacer que todos los modulos lean del InternalMemoryManager donde está almacenada y definida la info custom del usuario.
+
+
+#### 30/11/2025
+
+Hoy terminé de refactorizar los modulos que necesitan leer del internal memory manager para lograr que sean lo mas independiente posibles. Restaría probár como funciona y debería comenzar a escribir el informe.
+Por otro lado, tengo que arreglar el tema del manejo del volumen, por lo que volví a la idea de resistencia flexible, pero al ser muy caras encontré algunas formas baratas de hacerlo casero.
+https://lucstechblog.blogspot.com/2018/04/flex-and-pressure-sensors.html
+https://www.youtube.com/watch?v=b7zT94WV-Ek&feature=youtu.be
+https://www-instructables-com.translate.goog/Haptic-Glove-With-DIY-Flex-Sensors/?_x_tr_sl=en&_x_tr_tl=es&_x_tr_hl=es&_x_tr_pto=tc

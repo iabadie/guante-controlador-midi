@@ -32,15 +32,6 @@ MPU6050 mpu6050(Wire);
 const float ANGLE_MIN = -60.0; // grados
 const float ANGLE_MAX = 60.0;  // grados
 
-const int NOTES[] = { // PENTATONICA DESDE DO5 1 octava
-  72, 74, 76, 79, 81, 84
-};
-const int NUM_NOTES = sizeof NOTES / sizeof 1;
-const int NEW_NOTE_THRESHOLD = 5;
-
-int newNoteThresholdCount = 0;
-int currentCell = 0;                     // Casilla actual
-
 MotionCapture::MotionCapture(){
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
@@ -54,22 +45,13 @@ void MotionCapture::initializeMotionCapture() {
   Serial.println("MOTION CAPTURE INITIALIZED");
 }
 
-void MotionCapture::setupCaptureRange() {
+void MotionCapture::setup() {
 
-}
-
-void printNote() {
-  Serial.print("Ángulo actual: ");
-  Serial.print(mpu6050.getAngleY());
-  Serial.print("°  |  Nota: ");
-  Serial.println(currentCell);
 }
 
 float MotionCapture::calculateRotation() {
-
   mpu6050.update();
-  // Obtener el ángulo deseado (por ejemplo, en Y)
-  float angleY = mpu6050.getAngleY(); // Asegurate de que sea el eje correcto para tu rotación
+  float angleY = mpu6050.getAngleY();
   
   return angleY;
 }
@@ -94,35 +76,4 @@ float MotionCapture::calculateDistance() {
   Serial.print("Distance (cm): ");
   Serial.println(distanceCm);
   return distanceCm;
-}
-
-MotionDataResult MotionCapture::createMotionDataResult(float angle, float distance) {
-  float angleY = angle;
-  if (angleY < ANGLE_MIN) angleY = ANGLE_MIN;
-  if (angleY > ANGLE_MAX) angleY = ANGLE_MAX;
-
-  // Mapear ángulo a índice de celda
-  int newCell = (int)(((angleY - ANGLE_MIN) / (ANGLE_MAX - ANGLE_MIN)) * NUM_NOTES);
-  if (newCell >= NUM_NOTES) newCell = NUM_NOTES - 1;
-  if (newCell < 0) newCell = 0;
-
-  // Solo si cambió de celda
-  if (newCell != currentCell && newNoteThresholdCount >= NEW_NOTE_THRESHOLD) {
-    newNoteThresholdCount = 0;
-    currentCell = newCell;
-  } else if (newNoteThresholdCount < NEW_NOTE_THRESHOLD) {
-    newNoteThresholdCount += 1;
-    MotionDataResult motionData = {
-      NOTES[currentCell],
-      true,
-      0
-    };
-    return motionData;
-  }
-
-  MotionDataResult motionData = {
-    NOTES[currentCell],
-    true,
-    0
-  };
 }

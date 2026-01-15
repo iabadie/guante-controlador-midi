@@ -7,8 +7,10 @@ class ScalesController {
   private:
     int currentCell = 0;                  // Current note playing
     int notesCount = 0;
-    float minAngleRange = -20;
-    float maxAngleRange = 20;
+    float minAngleRange = -40;
+    float maxAngleRange = 40;
+    bool sustainActiveOnTouch = true;
+    bool scaleSwitchActiveOnTouch = true;
     int * scales;
     int currentSelectedScale = 0;   // from 0 to 2 (3 circular scales)
     bool sensorPressed = false;
@@ -25,6 +27,8 @@ class ScalesController {
     int getCurrentScale();
     void checkCurrentScaleState();
     int getScaleNote(float receivedAngleData);
+    bool getSustainState();
+    bool getScaleSwitchState();
 };
 
 #endif // SCALES_CONTROLLER_HPP

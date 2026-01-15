@@ -20,8 +20,10 @@ ScalesController::ScalesController(){
 }
 
 void ScalesController::setup(InternalMemoryManager internalMemoryManager) {
-  minAngleRange = internalMemoryManager.getMinRange();
-  maxAngleRange = internalMemoryManager.getMaxRange();
+  minAngleRange = internalMemoryManager.getMinScaleRange();
+  maxAngleRange = internalMemoryManager.getMaxScaleRange();
+  sustainActiveOnTouch = internalMemoryManager.getSustainActive();
+  scaleSwitchActiveOnTouch = internalMemoryManager.getScaleSwitchActive();
   scales = internalMemoryManager.getScales();
   notesCount = sizeof scales / sizeof 1;
 }
@@ -32,17 +34,25 @@ int ScalesController::getCurrentScale() {
 
 bool ScalesController::getSustainState() {
   int sustainPin = digitalRead(TOUCH_SUSTAIN);
-  return sustainPin == HIGH;
+  if (sustainActiveOnTouch) {
+    return sustainPin == HIGH;
+  } else {
+    return sustainPin == LOW;
+  }
 }
 
 bool ScalesController::getScaleSwitchState() {
   int scaleSwitchPin = digitalRead(TOUCH_SCALE);
-  return scaleSwitchPin == HIGH;
+  if (scaleSwitchActiveOnTouch) {
+    return scaleSwitchPin == HIGH;
+  } else {
+    return scaleSwitchPin == LOW;
+  }
 }
 
 
 void ScalesController::checkCurrentScaleState() {
-  bool scaleSwitchActive = getSustainState();
+  bool scaleSwitchActive = getScaleSwitchState();
   if (scaleSwitchActive && !sensorPressed) {
     sensorPressed = true;
     currentSelectedScale = (currentSelectedScale + 1) % MAX_SCALES_AMOUNT;

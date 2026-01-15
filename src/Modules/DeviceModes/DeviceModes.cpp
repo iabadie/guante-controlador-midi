@@ -50,12 +50,12 @@ void DeviceModes::onSelectionMode() {
 
 void DeviceModes::onSetupMode() {
   
-  float distance = motionCapture.calculateDistance();
+  float volume = volumeController.getCurrentVolume();
   float rotation = motionCapture.calculateRotation();
-  // Serial.print("Distance: "); Serial.print(distance); Serial.print(" cm - ");
+  // Serial.print("volume: "); Serial.print(volume); Serial.print(" cm - ");
   // Serial.print("Rotation: "); Serial.print(rotation); Serial.println(" °");
   String r = String(rotation, 2);
-  String d = String(distance, 2);
+  String d = String(volume);
   
   bleConfig.notifyDistance(d.c_str());
   bleConfig.notifyRotation(r.c_str());

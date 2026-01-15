@@ -56,3 +56,8 @@ Debería:
 - Usar Light sleep en vez de delay, para ahorrar energía. Probar
     esp_sleep_enable_timer_wakeup(10 * 1000);  // 10 ms
     esp_light_sleep_start();
+
+#### 15/01/2026
+
+Estuve trabjanado de a poco en este tiempo pero olvidé anotar en la bitácora. Lleve el proto del guante a una forma mas cercana a la final para empezar a probarl el feeling. Todavía no me convence. Necesito encontrar la forma de ubicar los sensores en el guante tal que se sienta comodo y ligero. Avancé con el refactor del código para integrar los 3 sensores nuevos, los 2 touch para sustain y scale switch y el sensor flex para el volumen. Si bien el código del guante ya es funcional con esto sensores, me queda corregir el envío de la información por bluetooth hacia la app de configuración. Eso v a a ser lo próximo que haga para considerar la parte de código del guante ok. Luego seguiría por terminar la correspondiente parte de la app de configuración y finalmente buscar el mejor feeling para el guante.
+Terminado todo eso voy a terminar de escribir el informe.

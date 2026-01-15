@@ -3,6 +3,10 @@
 #include "Modules/InternalMemoryManager/InternalMemoryManager.hpp"
 
 class VolumeController {
+  private:
+    float minVolumeRange = 30;
+    float maxVolumeRange = 100;
+    
   public:
     VolumeController();
     /**

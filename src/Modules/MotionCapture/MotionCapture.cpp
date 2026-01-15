@@ -16,35 +16,9 @@ INT	Interrupt pin – can be used to indicate that new measurement data is avail
 */
 
 
-/* 
-SENSOR FLEX
-3.3V -----[ Resistencia fija ]-----+-----[ Sensor Flex ]----- GND
-                                   |
-                                Pin ADC - GPIO34 - pin 10
-*/
-
-
-// DISNTACE SENSOR
-const int trigPin = 5;
-const int echoPin = 18;
-
-//define sound speed in cm/uS
-#define SOUND_SPEED 0.034
-#define CM_TO_INCH 0.393701
-
-// END DISTANCE SENSOR
-
-#define VOLUME 32
-
 MPU6050 mpu6050(Wire);
 
-const float ANGLE_MIN = -60.0; // grados
-const float ANGLE_MAX = 60.0;  // grados
-
-MotionCapture::MotionCapture(){
-  pinMode(trigPin, OUTPUT);
-  pinMode(echoPin, INPUT);
-}
+MotionCapture::MotionCapture(){}
 
 void MotionCapture::initializeMotionCapture() {
   Serial.println("INITIALIZING MOTION CAPTURE...");
@@ -63,26 +37,4 @@ float MotionCapture::calculateRotation() {
   float angleY = mpu6050.getAngleY();
   
   return angleY;
-}
-
-float MotionCapture::calculateDistance() {
-  long duration;
-  float distanceCm;
-  digitalWrite(trigPin, LOW);
-  delayMicroseconds(2);
-  // Sets the trigPin on HIGH state for 10 micro seconds
-  digitalWrite(trigPin, HIGH);
-  delayMicroseconds(10);
-  digitalWrite(trigPin, LOW);
-  
-  // Reads the echoPin, returns the sound wave travel time in microseconds
-  duration = pulseIn(echoPin, HIGH);
-  
-  // Calculate the distance
-  distanceCm = duration * SOUND_SPEED/2;
-  
-  // Prints the distance in the Serial Monitor
-  Serial.print("Distance (cm): ");
-  Serial.println(distanceCm);
-  return distanceCm;
 }

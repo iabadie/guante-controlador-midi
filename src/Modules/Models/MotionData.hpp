@@ -4,7 +4,7 @@
 struct MotionDataResult
 {
   int note;
-  bool switchOn;
+  bool isSustain;
   int volume;
 };
 

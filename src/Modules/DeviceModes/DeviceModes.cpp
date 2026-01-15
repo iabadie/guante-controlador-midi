@@ -5,47 +5,46 @@ BLEConfig bleConfig = BLEConfig();
 
 DeviceModes::DeviceModes() {}
 
-void DeviceModes::begin(MotionCapture newMotionCapture, InternalMemoryManager internalMemoryManager, ScalesController newScalesController, BleMidi newBleMidi) {
+void DeviceModes::begin(MotionCapture newMotionCapture, InternalMemoryManager internalMemoryManager, ScalesController newScalesController, VolumeController newVolumeController, BleMidi newBleMidi) {
   motionCapture = newMotionCapture;
   memoryManager = internalMemoryManager;
   scalesController = newScalesController;
+  volumeController = newVolumeController;
   bleMidi = newBleMidi;
-
   newMotionCapture.initializeMotionCapture();
   bleConfig.begin(&internalMemoryManager);
 }
 
-// Start method
-
+// MODE STARTUP METHODS
 void DeviceModes::onSetupStart() {
-  isOnSelection = false;
-  isOnSetup = true;
+  currentState = SETUP_STATE;
 }
 
 void DeviceModes::onInstrumentStart() {
   memoryManager.updateVariables();
   scalesController.setup(memoryManager);
-  isOnSetup = false;
+  volumeController.setup(memoryManager);
+  currentState = EXECUTE_STATE;
 }
 
-// Execution selector
+// STATE MODE SELECTION
 void DeviceModes::execute() {
-  if (isOnSelection) {
+  if (currentState == SELECTION_STATE) {
     onSelectionMode();
-  } else if (isOnSetup) {
+  } else if (currentState == SETUP_STATE) {
     Serial.println("SETUP MODE Executing...");
     onSetupMode();
-  } else {
+  } else if (currentState == EXECUTE_STATE) {
     Serial.println("INSTRUMENT MODE Executing...");
     onInstrumentMode();
   }
 }
 
 
-// Device operation Modes
+// DEVICE OPERATIVE MODE METHODS
 
 void DeviceModes::onSelectionMode() {
-  onSetupStart();
+  onInstrumentStart();
   delay(10);
 }
 
@@ -65,11 +64,11 @@ void DeviceModes::onSetupMode() {
 
 void DeviceModes::onInstrumentMode() {
   float rotationAngle = motionCapture.calculateRotation();
-  scalesController.checkCurrentScaleState();
   int scaleNote = scalesController.getScaleNote(rotationAngle);
+  bool noteSustain = scalesController.getSustainState();
   MotionDataResult motionData = {
     scaleNote,
-    true,
+    noteSustain,
     0
   };
   Serial.print("Note: "); Serial.println(motionData.note);

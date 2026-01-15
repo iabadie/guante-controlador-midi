@@ -1,17 +1,22 @@
 #include "ScalesController.hpp"
 
 // PINOUT
-const int TOUCH_PIN = 18; // I/O from touch sensor TTP223
+const int TOUCH_SCALE = 14; // I/O from touch sensor TTP223 - GPIO 14
+const int TOUCH_SUSTAIN = 26; // Second touch sensor (GPIO 26)
+const int FLEX = 34;
 
 // CONFIG CONSTANTS
 const int NEW_NOTE_THRESHOLD = 5;
 const int SCALE_NOTES_AMOUNT = 5;
+const int MAX_SCALES_AMOUNT = 3;
 
 // live variables to clean detected signals
 int newNoteThresholdCount = 0;
 
 ScalesController::ScalesController(){
-  pinMode(TOUCH_PIN, INPUT);
+  pinMode(TOUCH_SCALE, INPUT);
+  pinMode(TOUCH_SUSTAIN, INPUT);
+  pinMode(FLEX, INPUT);
 }
 
 void ScalesController::setup(InternalMemoryManager internalMemoryManager) {
@@ -25,19 +30,30 @@ int ScalesController::getCurrentScale() {
   return currentSelectedScale;
 }
 
+bool ScalesController::getSustainState() {
+  int sustainPin = digitalRead(TOUCH_SUSTAIN);
+  return sustainPin == HIGH;
+}
+
+bool ScalesController::getScaleSwitchState() {
+  int scaleSwitchPin = digitalRead(TOUCH_SCALE);
+  return scaleSwitchPin == HIGH;
+}
+
 
 void ScalesController::checkCurrentScaleState() {
-  int s = digitalRead(TOUCH_PIN);
-  if (s == HIGH && !sensorPressed) {
+  bool scaleSwitchActive = getSustainState();
+  if (scaleSwitchActive && !sensorPressed) {
     sensorPressed = true;
-    currentSelectedScale = (currentSelectedScale + 1) % 3;
+    currentSelectedScale = (currentSelectedScale + 1) % MAX_SCALES_AMOUNT;
     newNoteThresholdCount = 100; // to force to reinterpretation of the next note
-  } else if (s == LOW && sensorPressed) {
+  } else if (!scaleSwitchActive && sensorPressed) {
     sensorPressed = false;
   }
 }
 
 int ScalesController::getScaleNote(float receivedAngleData) {
+  checkCurrentScaleState(); // To update the current scale to use before calculate the note
   float angleY = receivedAngleData;
   if (angleY < minAngleRange) angleY = minAngleRange;
   if (angleY > maxAngleRange) angleY = maxAngleRange;

@@ -46,3 +46,13 @@ Por otro lado, tengo que arreglar el tema del manejo del volumen, por lo que vol
 https://lucstechblog.blogspot.com/2018/04/flex-and-pressure-sensors.html
 https://www.youtube.com/watch?v=b7zT94WV-Ek&feature=youtu.be
 https://www-instructables-com.translate.goog/Haptic-Glove-With-DIY-Flex-Sensors/?_x_tr_sl=en&_x_tr_tl=es&_x_tr_hl=es&_x_tr_pto=tc
+
+#### 23/12/2025
+
+Hoy hice el Pinout del esp32 y todos los componentes para poder avanzar con el prototipo final y empezar a soldar.
+Además busqué información sobre como bajar el consumo del dispositivo sin perder calidad.
+Debería:
+- bajar la velocidad del cpu a 80mhz (probar setCpuFrequencyMhz(80) en el setup)
+- Usar Light sleep en vez de delay, para ahorrar energía. Probar
+    esp_sleep_enable_timer_wakeup(10 * 1000);  // 10 ms
+    esp_light_sleep_start();

@@ -14,6 +14,7 @@ class ScalesController {
     int * scales;
     int currentSelectedScale = 0;   // from 0 to 2 (3 circular scales)
     bool sensorPressed = false;
+    InternalMemoryManager memoryManager;
 
   public:
     ScalesController();
@@ -29,6 +30,7 @@ class ScalesController {
     int getScaleNote(float receivedAngleData);
     bool getSustainState();
     bool getScaleSwitchState();
+    void updateVariables();
 };
 
 #endif // SCALES_CONTROLLER_HPP

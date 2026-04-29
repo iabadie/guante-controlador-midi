@@ -5,14 +5,29 @@ BLEConfig bleConfig = BLEConfig();
 
 DeviceModes::DeviceModes() {}
 
-void DeviceModes::begin(MotionCapture newMotionCapture, InternalMemoryManager internalMemoryManager, ScalesController newScalesController, VolumeController newVolumeController, BleMidi newBleMidi) {
-  motionCapture = newMotionCapture;
-  memoryManager = internalMemoryManager;
-  scalesController = newScalesController;
-  volumeController = newVolumeController;
-  bleMidi = newBleMidi;
-  newMotionCapture.initializeMotionCapture();
-  bleConfig.begin(&internalMemoryManager);
+String scalesToString(const int* arr, size_t count) {
+  String result;
+
+  for (size_t i = 0; i < count; i++) {
+    result += String(arr[i]);
+    if (i < count - 1) result += " ";
+  }
+
+  return result;
+}
+
+void DeviceModes::begin(MotionCapture& newMotionCapture,
+    InternalMemoryManager& newInternalMemoryManager,
+    ScalesController& newScalesController,
+    VolumeController& newVolumeController,
+    BleMidi& newBleMidi) {
+  motionCapture = &newMotionCapture;
+  memoryManager = &newInternalMemoryManager;
+  scalesController = &newScalesController;
+  volumeController = &newVolumeController;
+  bleMidi = &newBleMidi;
+  motionCapture->initializeMotionCapture();
+  bleConfig.begin(&newInternalMemoryManager);
 }
 
 // MODE STARTUP METHODS
@@ -21,9 +36,9 @@ void DeviceModes::onSetupStart() {
 }
 
 void DeviceModes::onInstrumentStart() {
-  memoryManager.updateVariables();
-  scalesController.setup(memoryManager);
-  volumeController.setup(memoryManager);
+  memoryManager->updateVariables();
+  scalesController->setup(*memoryManager);
+  volumeController->setup(*memoryManager);
   currentState = EXECUTE_STATE;
 }
 
@@ -44,35 +59,45 @@ void DeviceModes::execute() {
 // DEVICE OPERATIVE MODE METHODS
 
 void DeviceModes::onSelectionMode() {
-  onInstrumentStart();
+  // onInstrumentStart();
+  onSetupStart();
   delay(10);
 }
 
 void DeviceModes::onSetupMode() {
-  
-  float volume = volumeController.getCurrentVolume();
-  float rotation = motionCapture.calculateRotation();
-  // Serial.print("volume: "); Serial.print(volume); Serial.print(" cm - ");
-  // Serial.print("Rotation: "); Serial.print(rotation); Serial.println(" °");
+  float volume = volumeController->getVolumeMeasure();
+  float rotation = motionCapture->calculateRotation();
+  int* scalesPointer = memoryManager->getScales();
+  String scalesStr = scalesToString(scalesPointer, 15);
   String r = String(rotation, 2);
-  String d = String(volume);
-  
-  bleConfig.notifyDistance(d.c_str());
+  String v = String(volume, 0);
+  Serial.println("SCALES SENT: " + scalesStr);
+  Serial.println("VOLUME SENT: " + v);
+  bleConfig.notifyScalesRange(scalesStr.c_str());
+  bleConfig.notifyVolume(v.c_str());
   bleConfig.notifyRotation(r.c_str());
   delay(1000);
 }
 
 void DeviceModes::onInstrumentMode() {
-  float rotationAngle = motionCapture.calculateRotation();
-  int scaleNote = scalesController.getScaleNote(rotationAngle);
-  bool noteSustain = scalesController.getSustainState();
+  float rotationAngle = motionCapture->calculateRotation();
+  int scaleNote = scalesController->getScaleNote(rotationAngle);
+  bool noteSustain = scalesController->getSustainState();
+  float volume = volumeController->getCurrentVolume();
+  
   MotionDataResult motionData = {
     scaleNote,
     noteSustain,
     0
   };
-  Serial.print("Note: "); Serial.println(motionData.note);
-  bleMidi.sendNote(motionData);
-  delay(10);
+
+  // Serial.print("Rotation: "); Serial.println(rotationAngle);
+  // Serial.print("Note: "); Serial.println(motionData.note);
+  // Serial.print(", Sus: "); Serial.println(motionData.isSustain);
+  // Serial.print("ScaleSwitch: "); Serial.println(scalesController.getScaleSwitchState());
+  // Serial.print(", Vol: "); Serial.println(volume);
+
+  bleMidi->sendNote(motionData);
+  delay(200);
 }
 

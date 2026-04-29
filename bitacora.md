@@ -61,3 +61,12 @@ Debería:
 
 Estuve trabjanado de a poco en este tiempo pero olvidé anotar en la bitácora. Lleve el proto del guante a una forma mas cercana a la final para empezar a probarl el feeling. Todavía no me convence. Necesito encontrar la forma de ubicar los sensores en el guante tal que se sienta comodo y ligero. Avancé con el refactor del código para integrar los 3 sensores nuevos, los 2 touch para sustain y scale switch y el sensor flex para el volumen. Si bien el código del guante ya es funcional con esto sensores, me queda corregir el envío de la información por bluetooth hacia la app de configuración. Eso v a a ser lo próximo que haga para considerar la parte de código del guante ok. Luego seguiría por terminar la correspondiente parte de la app de configuración y finalmente buscar el mejor feeling para el guante.
 Terminado todo eso voy a terminar de escribir el informe.
+
+#### 16/01/2026
+
+Terminé de arreglar los problemas de envio de info entre guante y app. Solo hay un detalle que require actualizar la info enviada a la app luego de hacer el update de variables en el memory manager.
+Me quedaría mejorar el feeling del guante y revisar las conexiones para que sean mas fijas y no se salgan tan facil.
+
+#### 29/04/2026
+
+Finalmente corregí los ultimos problemas en el esp respecto a enviar infomración (especialmente la del volumen) y la actualización de las variables en tiempo real una vez escrito en la ROM desde el setup (la app). Ajusté los elementos al guante pero sigo teniendo el problema de que los cables quedan un poco flojos y las mediciones no son muy fiables. Lo próximo es concentrarme en cerrar un diseño sencillo pero práctico para el guante y finalizar el informe.

@@ -16,15 +16,19 @@ class DeviceModes {
     bool isOnSetup = false;
     bool isOnSelection = true;
     int currentState = SELECTION_STATE;
-    MotionCapture motionCapture;
-    InternalMemoryManager memoryManager;
-    ScalesController scalesController;
-    VolumeController volumeController;
-    BleMidi bleMidi;
+    MotionCapture* motionCapture;
+    InternalMemoryManager* memoryManager;
+    ScalesController* scalesController;
+    VolumeController* volumeController;
+    BleMidi* bleMidi;
 
   public:
     DeviceModes();
-    void begin(MotionCapture motionCapture, InternalMemoryManager memoryManager, ScalesController scalesController, VolumeController volumeController,BleMidi bleMidi);
+    void begin(MotionCapture& newMotionCapture,
+      InternalMemoryManager& internalMemoryManager,
+      ScalesController& newScalesController,
+      VolumeController& newVolumeController,
+      BleMidi& newBleMidi);
     void execute();
     void onSelectionMode();
     void onSetupMode();

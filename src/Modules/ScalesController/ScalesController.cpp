@@ -20,12 +20,17 @@ ScalesController::ScalesController(){
 }
 
 void ScalesController::setup(InternalMemoryManager internalMemoryManager) {
-  minAngleRange = internalMemoryManager.getMinScaleRange();
-  maxAngleRange = internalMemoryManager.getMaxScaleRange();
-  sustainActiveOnTouch = internalMemoryManager.getSustainActive();
-  scaleSwitchActiveOnTouch = internalMemoryManager.getScaleSwitchActive();
-  scales = internalMemoryManager.getScales();
-  notesCount = sizeof scales / sizeof 1;
+  memoryManager = internalMemoryManager;
+  updateVariables();
+}
+
+void ScalesController::updateVariables() {
+  minAngleRange = memoryManager.getMinScaleRange();
+  maxAngleRange = memoryManager.getMaxScaleRange();
+  sustainActiveOnTouch = memoryManager.getSustainActive();
+  scaleSwitchActiveOnTouch = memoryManager.getScaleSwitchActive();
+  scales = memoryManager.getScales();
+  notesCount = sizeof scales / sizeof 1;  
 }
 
 int ScalesController::getCurrentScale() {
@@ -33,6 +38,7 @@ int ScalesController::getCurrentScale() {
 }
 
 bool ScalesController::getSustainState() {
+  updateVariables();
   int sustainPin = digitalRead(TOUCH_SUSTAIN);
   if (sustainActiveOnTouch) {
     return sustainPin == HIGH;
@@ -42,6 +48,7 @@ bool ScalesController::getSustainState() {
 }
 
 bool ScalesController::getScaleSwitchState() {
+  updateVariables();
   int scaleSwitchPin = digitalRead(TOUCH_SCALE);
   if (scaleSwitchActiveOnTouch) {
     return scaleSwitchPin == HIGH;
@@ -52,6 +59,7 @@ bool ScalesController::getScaleSwitchState() {
 
 
 void ScalesController::checkCurrentScaleState() {
+  updateVariables();
   bool scaleSwitchActive = getScaleSwitchState();
   if (scaleSwitchActive && !sensorPressed) {
     sensorPressed = true;
@@ -63,6 +71,7 @@ void ScalesController::checkCurrentScaleState() {
 }
 
 int ScalesController::getScaleNote(float receivedAngleData) {
+  updateVariables();
   checkCurrentScaleState(); // To update the current scale to use before calculate the note
   float angleY = receivedAngleData;
   if (angleY < minAngleRange) angleY = minAngleRange;

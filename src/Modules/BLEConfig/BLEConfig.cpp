@@ -7,8 +7,9 @@
 #include <vector>
 #include <string>
 
-BLECharacteristic* pCharRotation = nullptr;
-BLECharacteristic* pCharDistance = nullptr;
+BLECharacteristic* pCharScaleRangeRead = nullptr;
+BLECharacteristic* pCharRotationRead = nullptr;
+BLECharacteristic* pCharVolumeRead = nullptr;
 InternalMemoryManager* memoryManager;
 
 // HELPER
@@ -31,31 +32,53 @@ int* stringToIntArray(const std::string& input, size_t& outCount) {
   return arr;
 }
 
-class WriteCallback : public BLECharacteristicCallbacks {
+class WriteCallbackScale : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic* pChar) {
-    Serial.println("OnWrite callback triggered");
     std::string value = pChar->getValue();
+    if (!(pChar->getUUID().equals(BLEUUID(CHAR_UUID_SCALE_RANGE)))) return;
+    if (value.empty()) return;
+    Serial.println("OnWrite Scale callback triggered");
+    size_t count = 0;
+    int* values = stringToIntArray(value, count);
+    memoryManager->writeScalesRange(values, count);
+    delete[] values;
+    Serial.print("Rango de escala actualizado: "); Serial.println(value.c_str());
+  }
+};
 
-    if (pChar->getUUID().toString() == CHAR_UUID_DISTANCE_MEAS) {
-      memoryManager->writeDistanceRange(atof(value.c_str()));
-      Serial.print("Rango de distancia actualizado: "); Serial.println(value.c_str());
-    }
-    else if (pChar->getUUID().toString() == CHAR_UUID_ROTATION_MEAS) {
-      size_t pos = value.find(' ');
-      std::string minRot = value.substr(0, pos);
-      std::string maxRot = value.substr(pos + 1);
-      memoryManager->writeMinRange(atof(minRot.c_str()));
-      memoryManager->writeMaxRange(atof(maxRot.c_str()));
-      Serial.print("Rango de rotación mínimo actualizado: "); Serial.println(minRot.c_str());
-      Serial.print("Rango de rotación máximo actualizado: "); Serial.println(maxRot.c_str());
-    } else if (pChar->getUUID().toString() == CHAR_UUID_SCALE_RANGE) {
-      int myScales[] = {12, 45, 90, 100};
-      size_t count = 0;
-      int* values = stringToIntArray(value, count);
-      memoryManager->writeScalesRange(values, count);
-      delete[] values;
-      Serial.print("Rango de escala actualizado: "); Serial.println(value.c_str());
-    }
+class WriteCallbackRotation : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic* pChar) {
+    std::string value = pChar->getValue();
+    if (!(pChar->getUUID().equals(BLEUUID(CHAR_UUID_ROTATION_MEAS)))) return;
+    if (value.empty()) return;
+    Serial.println("OnWrite  rotation callback triggered");
+    size_t pos = value.find(' ');
+    std::string minRot = value.substr(0, pos);
+    std::string maxRot = value.substr(pos + 1);
+    memoryManager->writeMinScaleRange(atof(minRot.c_str()));
+    memoryManager->writeMaxScaleRange(atof(maxRot.c_str()));
+    Serial.print("Rango de rotación actualizado: ");
+    Serial.print(minRot.c_str());
+    Serial.print(" - ");
+    Serial.println(maxRot.c_str());
+  }
+};
+
+class WriteCallbackVolume : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic* pChar) {
+    std::string value = pChar->getValue();
+    if (!(pChar->getUUID().equals(BLEUUID(CHAR_UUID_VOLUME_MEAS)))) return;
+    if (value.empty()) return;
+    Serial.println("OnWrite  volume callback triggered");
+    size_t pos = value.find(' ');
+    std::string minVol = value.substr(0, pos);
+    std::string maxVol = value.substr(pos + 1);
+    memoryManager->writeMinVolumeRange(atof(minVol.c_str()));
+    memoryManager->writeMaxVolumeRange(atof(maxVol.c_str()));
+    Serial.print("Rango de Volumen actualizado: ");
+    Serial.print(minVol.c_str());
+    Serial.print(" - ");
+    Serial.println(maxVol.c_str());
   }
 };
 
@@ -72,36 +95,57 @@ void BLEConfig::begin(InternalMemoryManager* interalMemoryManager) {
   BLEService* pService = pServer->createService(SERVICE_UUID);
 
   Serial.println("Services created");
-    // Writeable and Readable Characteristics
-    
-    BLECharacteristic* pCharScaleRange = pService->createCharacteristic(
-    CHAR_UUID_SCALE_RANGE,
-    BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_READ
-  );
   
-  pCharScaleRange->setCallbacks(new WriteCallback());
+  // Scale characteristics callbacks
+  
+  BLECharacteristic* pCharScaleRange = pService->createCharacteristic(
+    CHAR_UUID_SCALE_RANGE,
+    BLECharacteristic::PROPERTY_WRITE
+  );
+  pCharScaleRange->setCallbacks(new WriteCallbackScale());
+
+  pCharScaleRangeRead = pService->createCharacteristic(
+    CHAR_UUID_SCALE_RANGE_READ,
+    BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
+  );
+  BLE2902* descScaleRange = new BLE2902();
+  descScaleRange->setNotifications(true);
+  pCharScaleRangeRead->addDescriptor(descScaleRange);
   Serial.println("Scale Range Char created");
   
   
-  // Características de notificación
+  // Rotation characteristics callbacks
   
-  pCharRotation = pService->createCharacteristic(
+  BLECharacteristic*  pCharRotation = pService->createCharacteristic(
     CHAR_UUID_ROTATION_MEAS,
-    BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE
+    BLECharacteristic::PROPERTY_WRITE
   );
-  pCharRotation->addDescriptor(new BLE2902());
+  pCharRotation->setCallbacks(new WriteCallbackRotation());
 
-  pCharRotation->setCallbacks(new WriteCallback());
+  pCharRotationRead = pService->createCharacteristic(
+    CHAR_UUID_ROTATION_MEAS_READ,
+    BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
+  );
+  BLE2902* descRotation = new BLE2902();
+  descRotation->setNotifications(true);
+  pCharRotationRead->addDescriptor(descRotation);
   Serial.println("Rotation Char created");
   
-  pCharDistance = pService->createCharacteristic(
-    CHAR_UUID_DISTANCE_MEAS,
-    BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE
+  // Volume characteristics callbacks 
+  BLECharacteristic* pCharVolume = pService->createCharacteristic(
+    CHAR_UUID_VOLUME_MEAS,
+    BLECharacteristic::PROPERTY_WRITE
   );
-  pCharDistance->addDescriptor(new BLE2902());
-  pCharDistance->setCallbacks(new WriteCallback());
+  pCharVolume->setCallbacks(new WriteCallbackVolume());
 
-  Serial.println("Distance Char created");
+  pCharVolumeRead = pService->createCharacteristic(
+    CHAR_UUID_VOLUME_MEAS_READ,
+    BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
+  );
+  BLE2902* descVolume = new BLE2902();
+  descVolume->setNotifications(true);
+  pCharVolumeRead->addDescriptor(descVolume);
+  Serial.println("Volume Char created");
 
   
   pService->start();
@@ -117,16 +161,23 @@ void BLEConfig::begin(InternalMemoryManager* interalMemoryManager) {
   Serial.println("BLEConfig INITIALIZED");
 }
 
-void BLEConfig::notifyRotation(const char* value) {
-  if (pCharRotation) {
-    pCharRotation->setValue(value);
-    pCharRotation->notify();
+void BLEConfig::notifyScalesRange(const char* value) {
+  if (pCharScaleRangeRead) {
+    pCharScaleRangeRead->setValue(value);
+    pCharScaleRangeRead->notify();
   }
 }
 
-void BLEConfig::notifyDistance(const char* value) {
-  if (pCharDistance) {
-    pCharDistance->setValue(value);
-    pCharDistance->notify();
+void BLEConfig::notifyRotation(const char* value) {
+  if (pCharRotationRead) {
+    pCharRotationRead->setValue(value);
+    pCharRotationRead->notify();
+  }
+}
+
+void BLEConfig::notifyVolume(const char* value) {
+  if (pCharVolumeRead) {
+    pCharVolumeRead->setValue(value);
+    pCharVolumeRead->notify();
   }
 }

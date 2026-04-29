@@ -17,15 +17,15 @@ void InternalMemoryManager::updateVariables() {
   sustainActive = readSustainActive();
   scaleSwitchActive = readScaleSwitchActive();
   readScalesRange(scales, SCALES_RANGE_SIZE);
-  Serial.println("Scales array:");
+  // Serial.println("Scales array:");
 
-    for (size_t i = 0; i < SCALES_RANGE_SIZE; ++i) {
-        if (scales[i] == -1) break; // marcador de fin de cadena
-        Serial.print(scales[i]);
-        Serial.print(" ");
-    }
+  //   for (size_t i = 0; i < SCALES_RANGE_SIZE; ++i) {
+  //       if (scales[i] == -1) break; // marcador de fin de cadena
+  //       Serial.print(scales[i]);
+  //       Serial.print(" ");
+  //   }
 
-    Serial.println(); // salto de línea al final
+  //   Serial.println(); // salto de línea al final
 }
 
 // Getters
@@ -65,31 +65,43 @@ int* InternalMemoryManager::getScales() {
 void InternalMemoryManager::writeMinScaleRange(float value) {
   EEPROM.put(ROTATION_MIN_RANGE_INDEX, value);
   EEPROM.commit();
+  delay(50);
+  updateVariables();
 }
 
 void InternalMemoryManager::writeMaxScaleRange(float value) {
   EEPROM.put(ROTATION_MAX_RANGE_INDEX, value);
   EEPROM.commit();
+  delay(50);
+  updateVariables();
 }
 
 void InternalMemoryManager::writeMaxVolumeRange(float value) {
   EEPROM.put(VOLUME_MAX_RANGE_INDEX, value);
   EEPROM.commit();
+  delay(50);
+  updateVariables();
 }
 
 void InternalMemoryManager::writeMinVolumeRange(float value) {
   EEPROM.put(VOLUME_MIN_RANGE_INDEX, value);
   EEPROM.commit();
+  delay(50);
+  updateVariables();
 }
 
 void InternalMemoryManager::writeSustainActive(bool value) {
   EEPROM.put(SUSTAIN_ACTIVE_INDEX, value);
   EEPROM.commit();
+  delay(50);
+  updateVariables();
 }
 
 void InternalMemoryManager::writeScaleSwitchActive(bool value) {
   EEPROM.put(SCALE_SWITCH_ACTIVE_INDEX, value);
   EEPROM.commit();
+  delay(50);
+  updateVariables();
 }
 
 void InternalMemoryManager::writeScalesRange(const int* scales, size_t count) {
@@ -105,6 +117,8 @@ void InternalMemoryManager::writeScalesRange(const int* scales, size_t count) {
   EEPROM.write(SCALES_RANGE_INDEX + count * 2 + 1, 0xFF); // Final -1 marker
 
   EEPROM.commit();
+  delay(50);
+  updateVariables();
 }
 
 // Readers
@@ -139,7 +153,7 @@ bool InternalMemoryManager::readSustainActive() {
 }
 
 bool InternalMemoryManager::readScaleSwitchActive() {
-  bool value;
+  bool value = true;
   EEPROM.get(SCALE_SWITCH_ACTIVE_INDEX, value);
   return value;
 }
@@ -148,9 +162,9 @@ void InternalMemoryManager::readScalesRange(int* buffer, size_t maxCount) {
   for (size_t i = 0; i < maxCount; ++i) {
     uint8_t low = EEPROM.read(SCALES_RANGE_INDEX + i * 2);
     uint8_t high = EEPROM.read(SCALES_RANGE_INDEX + i * 2 + 1);
-    int value = (high << 8) | low;
 
-    if (value == 0xFFFF || value == -1) { // this is for the chain end marker
+    int16_t value = (int16_t)((high << 8) | low);
+    if (value == -1) {
       buffer[i] = -1;
       break;
     }

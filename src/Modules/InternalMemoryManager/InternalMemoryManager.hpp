@@ -20,12 +20,12 @@
 
 class InternalMemoryManager {
   private:
-    float minScaleRange;
-    float maxScaleRange;
-    float minVolumeRange;
-    float maxVolumeRange;
-    bool sustainActive;
-    bool scaleSwitchActive;
+    float minScaleRange = -50;
+    float maxScaleRange = 50;
+    float minVolumeRange = 30;
+    float maxVolumeRange = 120;
+    bool sustainActive = true;
+    bool scaleSwitchActive = true;
     int scales[SCALES_RANGE_SIZE];
 
   public:

@@ -27,15 +27,16 @@ void DeviceModes::begin(MotionCapture& newMotionCapture,
   volumeController = &newVolumeController;
   bleMidi = &newBleMidi;
   motionCapture->initializeMotionCapture();
-  bleConfig.begin(&newInternalMemoryManager);
 }
 
 // MODE STARTUP METHODS
 void DeviceModes::onSetupStart() {
+  bleConfig.begin(memoryManager);
   currentState = SETUP_STATE;
 }
 
 void DeviceModes::onInstrumentStart() {
+  bleMidi->startBleMidiConection();
   memoryManager->updateVariables();
   scalesController->setup(*memoryManager);
   volumeController->setup(*memoryManager);
@@ -94,7 +95,7 @@ void DeviceModes::onInstrumentMode() {
   // Serial.print("Rotation: "); Serial.println(rotationAngle);
   // Serial.print("Note: "); Serial.println(motionData.note);
   // Serial.print(", Sus: "); Serial.println(motionData.isSustain);
-  // Serial.print("ScaleSwitch: "); Serial.println(scalesController.getScaleSwitchState());
+  // Serial.print("ScaleSwitch: "); Serial.println(scalesController->getScaleSwitchState());
   // Serial.print(", Vol: "); Serial.println(volume);
 
   bleMidi->sendNote(motionData);

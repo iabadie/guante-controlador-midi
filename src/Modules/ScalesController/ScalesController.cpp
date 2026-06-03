@@ -30,7 +30,7 @@ void ScalesController::updateVariables() {
   sustainActiveOnTouch = memoryManager.getSustainActive();
   scaleSwitchActiveOnTouch = memoryManager.getScaleSwitchActive();
   scales = memoryManager.getScales();
-  notesCount = sizeof scales / sizeof 1;  
+  notesCount = 5;
 }
 
 int ScalesController::getCurrentScale() {
@@ -77,12 +77,11 @@ int ScalesController::getScaleNote(float receivedAngleData) {
   if (angleY < minAngleRange) angleY = minAngleRange;
   if (angleY > maxAngleRange) angleY = maxAngleRange;
 
-  // Mapear ángulo a índice de celda
+  // map the angle between into a cell index
   int newCell = (int)(((angleY - minAngleRange) / (maxAngleRange - minAngleRange)) * notesCount);
   if (newCell >= notesCount) newCell = notesCount - 1;
   if (newCell < 0) newCell = 0;
 
-  // Solo si cambió de celda
   if (newCell != currentCell && newNoteThresholdCount >= NEW_NOTE_THRESHOLD) {
     newNoteThresholdCount = 0;
     currentCell = newCell;

@@ -99,27 +99,22 @@ int ScalesController::getScaleNote(float receivedAngleData) {
  * @param receivedSensorSection3 Sensor 3 section read
  * @return int 
  */
-int ScalesController::getScaleNote(int receivedSensorSection1, int receivedSensorSection2, int receivedSensorSection3) {
+int ScalesController::getScaleNote(int scaleSelectorSensor, int noteSelectorSensor, int sustainSelectorSensor) {
   updateVariables();
-  int minValue = 100;
-  if (receivedSensorSection1 != -1) {
-    minValue = min(minValue, receivedSensorSection1);
-    currentSelectedScale = 0;
-  }
-
-  if (receivedSensorSection2 != -1) {
-    minValue = min(minValue, receivedSensorSection2);
-    currentSelectedScale = 1;
-  }
-
-  if (receivedSensorSection3 != -1) {
-    minValue = min(minValue, receivedSensorSection3);
-    currentSelectedScale =  2;
-  }
-
-  if (minValue == 5 || minValue == -1) {
+  if (scaleSelectorSensor == -1 || noteSelectorSensor == -1) {
     return -1;
   }
-  currentCell = minValue;
+  if (scaleSelectorSensor != -1) {
+    currentSelectedScale = scaleSelectorSensor;
+  }
+  if (noteSelectorSensor != -1) {
+    currentCell = noteSelectorSensor;
+  }
+
+  // if (sustainSelectorSensor != -1) {
+  //   minValue = min(minValue, sustainSelectorSensor);
+  // }
+
+  
   return scales[(currentSelectedScale * SCALE_NOTES_AMOUNT) + currentCell];
 }

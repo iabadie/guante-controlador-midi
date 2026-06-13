@@ -5,14 +5,14 @@
 
 class ScalesController {
   private:
-    int currentCell = 0;                  // Current note playing
+    int currentCell = 0;                  // Current note index playing
+    int currentSelectedScale = 0;         // Current scale index playing - from 0 to 2 (3 circular scales)
     int notesCount = 0;
     float minAngleRange = -40;
     float maxAngleRange = 40;
     bool sustainActiveOnTouch = true;
     bool scaleSwitchActiveOnTouch = true;
     int * scales;
-    int currentSelectedScale = 0;   // from 0 to 2 (3 circular scales)
     bool sensorPressed = false;
     InternalMemoryManager memoryManager;
 

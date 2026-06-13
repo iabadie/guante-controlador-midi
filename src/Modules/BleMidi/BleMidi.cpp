@@ -25,14 +25,16 @@ void BleMidi::startBleMidiConection()
 void BleMidi::sendNote(MotionDataResult motionData) {
   if (!BLEMidiServer.isConnected()) return;
 
-  if (abs(lastDataSent.volume - motionData.volume) > 3) {
-    BLEMidiServer.controlChange(MIDI_CHANNEL, 11, motionData.volume);
-  }
+  // if (abs(lastDataSent.ccParameters.volume - motionData.ccParameters.volume) > 3) {
+  //   BLEMidiServer.controlChange(MIDI_CHANNEL, 11, motionData.ccParameters.volume);
+  // }
+  Serial.println("COMP: " + String(lastDataSent.note) + " " + String(motionData.note));
+  if (lastDataSent.note != motionData.note) {
+    BLEMidiServer.noteOff(MIDI_CHANNEL, lastDataSent.note, 120);
+    BLEMidiServer.noteOn(MIDI_CHANNEL, motionData.note, 120);
+    lastDataSent = motionData;
+    Serial.println("Note Code sent: " + String(motionData.note));
+  };
 
-  if (motionData.isSustain || lastDataSent.note == motionData.note) return;
-
-  Serial.println("Note Code sent: " + String(motionData.note));
-  BLEMidiServer.noteOff(MIDI_CHANNEL, lastDataSent.note, 120);
-  BLEMidiServer.noteOn(MIDI_CHANNEL, motionData.note, 120);
-  lastDataSent = motionData;
+  BLEMidiServer.controlChange(MIDI_CHANNEL, 11, motionData.ccParameters.expresion);
 }

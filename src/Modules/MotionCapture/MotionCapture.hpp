@@ -6,6 +6,8 @@ class MotionCapture {
     void setup();
     void initializeMotionCapture();
     float calculateRotation();
+    bool isShaking();
+    int getExpressionValue();
 };
 
 #endif // MOTION_CAPTURE_HPP

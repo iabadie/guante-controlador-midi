@@ -6,13 +6,13 @@
 #include "Modules/ScalesController/ScalesController.hpp"
 #include "Modules/VolumeController/VolumeController.hpp"
 
-
 MotionCapture motionCapture = MotionCapture();
 BleMidi blemidi = BleMidi();
 DeviceModes deviceModes = DeviceModes();
 InternalMemoryManager internalMemoryManager = InternalMemoryManager();
 ScalesController scalesController = ScalesController();
 VolumeController volumeController = VolumeController();
+
 
 void setup() {
   Serial.begin(115200);

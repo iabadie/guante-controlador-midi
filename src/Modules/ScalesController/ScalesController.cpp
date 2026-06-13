@@ -90,3 +90,36 @@ int ScalesController::getScaleNote(float receivedAngleData) {
   }
   return scales[(currentSelectedScale * SCALE_NOTES_AMOUNT) + currentCell];
 }
+
+/**
+ * @brief Receive 3 different sensor values and determinate the closest to zero with exception of the -1 values. Returns the closest one.
+ * 
+ * @param receivedSensorSection1 Sensor 1 section read
+ * @param receivedSensorSection2 Sensor 2 section read
+ * @param receivedSensorSection3 Sensor 3 section read
+ * @return int 
+ */
+int ScalesController::getScaleNote(int receivedSensorSection1, int receivedSensorSection2, int receivedSensorSection3) {
+  updateVariables();
+  int minValue = 100;
+  if (receivedSensorSection1 != -1) {
+    minValue = min(minValue, receivedSensorSection1);
+    currentSelectedScale = 0;
+  }
+
+  if (receivedSensorSection2 != -1) {
+    minValue = min(minValue, receivedSensorSection2);
+    currentSelectedScale = 1;
+  }
+
+  if (receivedSensorSection3 != -1) {
+    minValue = min(minValue, receivedSensorSection3);
+    currentSelectedScale =  2;
+  }
+
+  if (minValue == 5 || minValue == -1) {
+    return -1;
+  }
+  currentCell = minValue;
+  return scales[(currentSelectedScale * SCALE_NOTES_AMOUNT) + currentCell];
+}

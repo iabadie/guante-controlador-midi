@@ -1,7 +1,11 @@
 #include "DeviceModes.hpp"
 #include "Modules/BLEConfig/BLEConfig.hpp"
+#include "Modules/HallSensorCapture/HallSensorCapture.hpp"
 
 BLEConfig bleConfig = BLEConfig();
+HallSensorCapture hallSensorCapture1 = HallSensorCapture(HALL_PORT_32, 1);
+HallSensorCapture hallSensorCapture2 = HallSensorCapture(HALL_PORT_35, 2);
+HallSensorCapture hallSensorCapture3 = HallSensorCapture(HALL_PORT_34, 3);
 
 DeviceModes::DeviceModes() {}
 
@@ -60,8 +64,8 @@ void DeviceModes::execute() {
 // DEVICE OPERATIVE MODE METHODS
 
 void DeviceModes::onSelectionMode() {
-  // onInstrumentStart();
-  onSetupStart();
+  onInstrumentStart();
+  // onSetupStart();
   delay(10);
 }
 
@@ -81,24 +85,20 @@ void DeviceModes::onSetupMode() {
 }
 
 void DeviceModes::onInstrumentMode() {
-  float rotationAngle = motionCapture->calculateRotation();
-  int scaleNote = scalesController->getScaleNote(rotationAngle);
-  bool noteSustain = scalesController->getSustainState();
-  float volume = volumeController->getCurrentVolume();
-  
+  CCParameters ccParameters;
+
+  float sensorHall1 = hallSensorCapture1.GetSensorSection();
+  float sensorHall2 = hallSensorCapture2.GetSensorSection();
+  float sensorHall3 = hallSensorCapture3.GetSensorSection();
+  int scaleNote = scalesController->getScaleNote(sensorHall1, sensorHall2, sensorHall3);
+
+  // int rot = map(motionCapture->calculateRotation(), -80, 80, 0, 127);
+  ccParameters.expresion = motionCapture->getExpressionValue();
   MotionDataResult motionData = {
     scaleNote,
-    noteSustain,
-    0
+    ccParameters
   };
-
-  // Serial.print("Rotation: "); Serial.println(rotationAngle);
-  // Serial.print("Note: "); Serial.println(motionData.note);
-  // Serial.print(", Sus: "); Serial.println(motionData.isSustain);
-  // Serial.print("ScaleSwitch: "); Serial.println(scalesController->getScaleSwitchState());
-  // Serial.print(", Vol: "); Serial.println(volume);
-
   bleMidi->sendNote(motionData);
-  delay(200);
+  delay(20);
+  Serial.println("---------------------");
 }
-

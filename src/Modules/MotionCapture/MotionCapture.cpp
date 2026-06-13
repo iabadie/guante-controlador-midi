@@ -25,6 +25,7 @@ void MotionCapture::initializeMotionCapture() {
   Wire.begin();
   mpu6050.begin();
   mpu6050.calcGyroOffsets(true);
+  int lastExpression = -1;
   Serial.println("MOTION CAPTURE INITIALIZED");
 }
 
@@ -35,6 +36,88 @@ void MotionCapture::setup() {
 float MotionCapture::calculateRotation() {
   mpu6050.update();
   float angleY = mpu6050.getAngleY();
+  float gyroAngleY = mpu6050.getGyroAngleY();
+  Serial.println("angle: " + String(angleY) + "       gyro: " + String(gyroAngleY));
   
   return angleY;
 }
+
+unsigned long lastShakeTime = 0;
+const unsigned long SHAKE_COOLDOWN = 500; // ms
+bool shaking = false;
+float lastAx = 0;
+float lastAy = 0;
+float lastAz = 0;
+
+float shakeEnergy = 0;
+
+bool MotionCapture::isShaking() {
+  mpu6050.update();
+  lastShakeTime = millis();
+  if (shaking && millis() - lastShakeTime < SHAKE_COOLDOWN) {
+    lastShakeTime = millis();
+    return shaking;
+  }
+
+  float ax = mpu6050.getAccX();
+  float ay = mpu6050.getAccY();
+  float az = mpu6050.getAccZ();
+
+  float delta = abs(ax - lastAx) + abs(ay - lastAy) + abs(az - lastAz);
+
+  lastAx = ax;
+  lastAy = ay;
+  lastAz = az;
+
+  shakeEnergy += delta;
+
+  shakeEnergy *= 0.90;
+  Serial.println("SHAKING: " + String(shakeEnergy));
+  if (shakeEnergy > 3.0) {
+    shakeEnergy = 0;
+    shaking = true;
+  } else {
+    shaking = false;
+  }
+
+  return shaking;
+}
+
+
+float filteredPitch = 0.0f;
+int lastExpression = -1;
+
+int MotionCapture::getExpressionValue()
+{
+    mpu6050.update();
+
+    float pitch = mpu6050.getAngleX();
+
+    filteredPitch =
+        filteredPitch * 0.95f +
+        pitch * 0.05f;
+    int expression = map(
+        (int)filteredPitch,
+        -15,
+          20,
+          0,
+          127
+    );
+
+    expression = constrain(
+        expression,
+        0,
+        127
+    );
+
+    if(expression < 5)
+        expression = 0;
+
+    if(abs(expression - lastExpression) < 2)
+        return lastExpression;
+
+    lastExpression = expression;
+
+    return expression;
+}
+

@@ -8,6 +8,7 @@ class MotionCapture {
     float calculateRotation();
     bool isShaking();
     int getExpressionValue();
+    bool isSustain();
 };
 
 #endif // MOTION_CAPTURE_HPP

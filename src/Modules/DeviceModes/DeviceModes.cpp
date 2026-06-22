@@ -1,11 +1,13 @@
 #include "DeviceModes.hpp"
 #include "Modules/BLEConfig/BLEConfig.hpp"
 #include "Modules/HallSensorCapture/HallSensorCapture.hpp"
+#include "Modules/HallSensorCapture/ScaleSelectorSensor.hpp"
+#include "Modules/HallSensorCapture/NoteSelectorSensor.hpp"
 
 BLEConfig bleConfig = BLEConfig();
-HallSensorCapture hallSensorCapture1 = HallSensorCapture(HALL_PORT_32, 1);
-HallSensorCapture hallSensorCapture2 = HallSensorCapture(HALL_PORT_35, 2);
-HallSensorCapture hallSensorCapture3 = HallSensorCapture(HALL_PORT_34, 3);
+HallSensorCapture* scaleSelectorSensor = new ScaleSelectorSensor(HALL_PORT_32, 1);
+HallSensorCapture* noteSelectorSensor = new NoteSelectorSensor(HALL_PORT_35, 2);
+// HallSensorCapture* sustainSelectorSensor = new SustainSelectorSensor(HALL_PORT_34, 3);
 
 DeviceModes::DeviceModes() {}
 
@@ -87,13 +89,15 @@ void DeviceModes::onSetupMode() {
 void DeviceModes::onInstrumentMode() {
   CCParameters ccParameters;
 
-  float sensorHall1 = hallSensorCapture1.GetSensorSection();
-  float sensorHall2 = hallSensorCapture2.GetSensorSection();
-  float sensorHall3 = hallSensorCapture3.GetSensorSection();
-  int scaleNote = scalesController->getScaleNote(sensorHall1, sensorHall2, sensorHall3);
+  // Note:
+  float sensorHall1 = scaleSelectorSensor->GetSensorSection();
+  float sensorHall2 = noteSelectorSensor->GetSensorSection();
+  int scaleNote = scalesController->getScaleNote(sensorHall1, sensorHall2);
 
-  // int rot = map(motionCapture->calculateRotation(), -80, 80, 0, 127);
+  // Expressiveness
+  ccParameters.sustain = motionCapture->isSustain();
   ccParameters.expresion = motionCapture->getExpressionValue();
+  // int rot = map(motionCapture->calculateRotation(), -80, 80, 0, 127);
   MotionDataResult motionData = {
     scaleNote,
     ccParameters

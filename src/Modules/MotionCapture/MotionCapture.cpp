@@ -121,3 +121,33 @@ int MotionCapture::getExpressionValue()
     return expression;
 }
 
+float filteredSustainValue = 0.0f;
+
+bool MotionCapture::isSustain()
+{
+    mpu6050.update();
+
+    float pitch = mpu6050.getAngleY();
+
+    filteredSustainValue =
+        filteredSustainValue * 0.95f +
+        pitch * 0.05f;
+    int newSustain = map(
+        (int)filteredSustainValue,
+        -15,
+          20,
+          0,
+          127
+    );
+
+    newSustain = constrain(
+        newSustain,
+        0,
+        127
+    );
+
+    Serial.println("SUSTAIN: " + String(newSustain > 100) + "   " + String(newSustain));
+
+    return newSustain > 100;
+}
+

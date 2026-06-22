@@ -14,10 +14,12 @@ class HallSensorCapture {
   public:
     int selectedPort = -1;
     int id = 0;
+    int filteredValue = 0;
 
     HallSensorCapture(int readPort, int newId);
-    int GetSensorValue();
-    int GetSensorSection();
+    virtual ~HallSensorCapture() = default;
+    virtual int GetSensorValue();
+    virtual int GetSensorSection();
 };
 
 #endif // HALL_SENSOR_CAPTURE_HPP

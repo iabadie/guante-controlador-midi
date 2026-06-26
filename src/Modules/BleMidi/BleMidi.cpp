@@ -38,7 +38,7 @@ void BleMidi::sendNote(MotionDataResult motionData) {
       lastDataSent = motionData;
       BLEMidiServer.noteOff(MIDI_CHANNEL, lastDataSent.note, 120);
       BLEMidiServer.noteOn(MIDI_CHANNEL, motionData.note, 120);
-      Serial.println("Note Code sent: " + String(motionData.note));
+      // Serial.println("Note Code sent: " + String(motionData.note));
     }
     return;
   }
@@ -49,6 +49,6 @@ void BleMidi::sendNote(MotionDataResult motionData) {
     BLEMidiServer.noteOff(MIDI_CHANNEL, lastDataSent.note, 120);
     BLEMidiServer.noteOn(MIDI_CHANNEL, motionData.note, 120);
     lastDataSent = motionData;
-    Serial.println("Note Code sent: " + String(motionData.note));
+    // Serial.println("Note Code sent: " + String(motionData.note));
   };
 }

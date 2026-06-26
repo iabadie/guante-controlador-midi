@@ -113,11 +113,11 @@ int MotionCapture::getExpressionValue()
     if(expression < 5)
         expression = 0;
 
+    Serial.println("EXPRESISON: " + String(lastExpression));
     if(abs(expression - lastExpression) < 2)
         return lastExpression;
 
     lastExpression = expression;
-
     return expression;
 }
 
@@ -146,7 +146,7 @@ bool MotionCapture::isSustain()
         127
     );
 
-    Serial.println("SUSTAIN: " + String(newSustain > 100) + "   " + String(newSustain));
+    // Serial.println("SUSTAIN: " + String(newSustain > 100) + "   " + String(newSustain));
 
     return newSustain > 100;
 }

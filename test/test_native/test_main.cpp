@@ -1,0 +1,333 @@
+#include <unity.h>
+#include "Arduino.h"
+#include "fakes.hpp"
+#include "Modules/Utils/Ports.hpp"
+#include "Modules/Capture/TouchSensorCapture.hpp"
+#include "Modules/Capture/HallSensorCapture.hpp"
+#include "Modules/Selectors/ScaleSelector.hpp"
+#include "Modules/Selectors/SustainSelector.hpp"
+#include "Modules/Selectors/SetupGestureSelector.hpp"
+#include "Modules/Selectors/GyroNoteSelector.hpp"
+#include "Modules/Selectors/ExpressionSelector.hpp"
+#include "Modules/Selectors/ScaleNoteSelector.hpp"
+
+void setUp(void) {
+  fakearduino::resetAll();
+}
+
+void tearDown(void) {}
+
+// ---------------------------------------------------------------------
+// TouchSensorCapture
+// ---------------------------------------------------------------------
+
+void test_touch_constructor_valid_port_sets_selected_port(void) {
+  TouchSensorCapture sensor(I1_PORT, 7);
+  TEST_ASSERT_EQUAL_INT(I1_PORT, sensor.selectedPort);
+  TEST_ASSERT_EQUAL_INT(7, sensor.id);
+}
+
+void test_touch_constructor_invalid_port_leaves_selected_port_unset(void) {
+  TouchSensorCapture sensor(99, 1);
+  TEST_ASSERT_EQUAL_INT(-1, sensor.selectedPort);
+}
+
+void test_touch_get_sensor_value_low_returns_zero(void) {
+  TouchSensorCapture sensor(I2_PORT, 1);
+  fakearduino::setPin(I2_PORT, 0);
+  TEST_ASSERT_EQUAL_INT(0, sensor.GetSensorValue());
+}
+
+void test_touch_get_sensor_value_high_normalizes_to_one(void) {
+  TouchSensorCapture sensor(I2_PORT, 1);
+  fakearduino::setPin(I2_PORT, 5); // any nonzero reading should normalize to 1
+  TEST_ASSERT_EQUAL_INT(1, sensor.GetSensorValue());
+}
+
+// ---------------------------------------------------------------------
+// HallSensorCapture
+// ---------------------------------------------------------------------
+
+void test_hall_constructor_valid_port_sets_selected_port(void) {
+  HallSensorCapture sensor(I3_PORT, 2);
+  TEST_ASSERT_EQUAL_INT(I3_PORT, sensor.selectedPort);
+}
+
+void test_hall_constructor_invalid_port_leaves_selected_port_unset(void) {
+  HallSensorCapture sensor(5, 2);
+  TEST_ASSERT_EQUAL_INT(-1, sensor.selectedPort);
+}
+
+void test_hall_get_sensor_value_invalid_port_returns_zero(void) {
+  HallSensorCapture sensor(5, 2); // invalid port, never configured
+  TEST_ASSERT_EQUAL_INT(0, sensor.GetSensorValue());
+}
+
+void test_hall_get_sensor_value_applies_exponential_filter(void) {
+  HallSensorCapture sensor(I1_PORT, 1);
+  fakearduino::setPin(I1_PORT, 1000);
+  TEST_ASSERT_EQUAL_INT(200, sensor.GetSensorValue()); // 0*0.8 + 1000*0.2
+  TEST_ASSERT_EQUAL_INT(360, sensor.GetSensorValue()); // 200*0.8 + 1000*0.2
+}
+
+// ---------------------------------------------------------------------
+// ScaleSelector
+// ---------------------------------------------------------------------
+
+void test_scale_selector_returns_negative_one_when_no_finger_active(void) {
+  FakeSensorCapture s1, s2, s3;
+  ScaleSelector selector(&s1, &s2, &s3);
+  TEST_ASSERT_EQUAL_INT(-1, selector.GetCurrentScale());
+}
+
+void test_scale_selector_finger1_selects_scale_zero(void) {
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1;
+  ScaleSelector selector(&s1, &s2, &s3);
+  TEST_ASSERT_EQUAL_INT(0, selector.GetCurrentScale());
+}
+
+void test_scale_selector_finger2_selects_scale_one(void) {
+  FakeSensorCapture s1, s2, s3;
+  s2.value = 1;
+  ScaleSelector selector(&s1, &s2, &s3);
+  TEST_ASSERT_EQUAL_INT(1, selector.GetCurrentScale());
+}
+
+void test_scale_selector_finger3_selects_scale_two(void) {
+  FakeSensorCapture s1, s2, s3;
+  s3.value = 1;
+  ScaleSelector selector(&s1, &s2, &s3);
+  TEST_ASSERT_EQUAL_INT(2, selector.GetCurrentScale());
+}
+
+void test_scale_selector_finger3_has_priority_over_finger1(void) {
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1;
+  s3.value = 1;
+  ScaleSelector selector(&s1, &s2, &s3);
+  TEST_ASSERT_EQUAL_INT(2, selector.GetCurrentScale());
+}
+
+// ---------------------------------------------------------------------
+// SustainSelector
+// ---------------------------------------------------------------------
+
+void test_sustain_selector_inactive_with_zero_fingers(void) {
+  FakeSensorCapture s1, s2, s3;
+  SustainSelector selector(&s1, &s2, &s3);
+  TEST_ASSERT_FALSE(selector.IsSustainActive());
+}
+
+void test_sustain_selector_inactive_with_one_finger(void) {
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1;
+  SustainSelector selector(&s1, &s2, &s3);
+  TEST_ASSERT_FALSE(selector.IsSustainActive());
+}
+
+void test_sustain_selector_active_with_two_fingers(void) {
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1;
+  s2.value = 1;
+  SustainSelector selector(&s1, &s2, &s3);
+  TEST_ASSERT_TRUE(selector.IsSustainActive());
+}
+
+void test_sustain_selector_active_with_three_fingers(void) {
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1;
+  s2.value = 1;
+  s3.value = 1;
+  SustainSelector selector(&s1, &s2, &s3);
+  TEST_ASSERT_TRUE(selector.IsSustainActive());
+}
+
+// ---------------------------------------------------------------------
+// SetupGestureSelector
+// ---------------------------------------------------------------------
+
+void test_setup_gesture_inactive_when_not_all_fingers_active(void) {
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1;
+  s2.value = 1;
+  SetupGestureSelector selector(&s1, &s2, &s3);
+  TEST_ASSERT_FALSE(selector.IsActive());
+}
+
+void test_setup_gesture_active_when_all_fingers_active(void) {
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1;
+  s2.value = 1;
+  s3.value = 1;
+  SetupGestureSelector selector(&s1, &s2, &s3);
+  TEST_ASSERT_TRUE(selector.IsActive());
+}
+
+// ---------------------------------------------------------------------
+// GyroNoteSelector
+// ---------------------------------------------------------------------
+
+void test_gyro_note_selector_within_throttle_window_ignores_sensor(void) {
+  FakeMotionCapture motion;
+  motion.angleX = 999; // would clamp to 4 if it were actually read
+  GyroNoteSelector selector(motion);
+  fakearduino::setMillis(0);
+  TEST_ASSERT_EQUAL_INT(-1, selector.GetNote());
+}
+
+void test_gyro_note_selector_requires_two_ticks_before_accepting_new_note(void) {
+  FakeMotionCapture motion;
+  motion.angleX = 61;
+  GyroNoteSelector selector(motion);
+
+  fakearduino::setMillis(20);
+  TEST_ASSERT_EQUAL_INT(-1, selector.GetNote()); // first real read, held back one tick
+
+  fakearduino::setMillis(40);
+  TEST_ASSERT_EQUAL_INT(1, selector.GetNote()); // confirmed on the second read
+
+  fakearduino::setMillis(60);
+  TEST_ASSERT_EQUAL_INT(1, selector.GetNote()); // stable
+}
+
+void test_gyro_note_selector_clamps_out_of_range_angle(void) {
+  FakeMotionCapture motion;
+  motion.angleX = 999;
+  GyroNoteSelector selector(motion);
+
+  fakearduino::setMillis(20);
+  TEST_ASSERT_EQUAL_INT(-1, selector.GetNote());
+
+  fakearduino::setMillis(40);
+  TEST_ASSERT_EQUAL_INT(4, selector.GetNote());
+}
+
+// ---------------------------------------------------------------------
+// ExpressionSelector
+// ---------------------------------------------------------------------
+
+void test_expression_selector_first_significant_reading_is_accepted(void) {
+  FakeMotionCapture motion;
+  motion.angleY = 20;
+  ExpressionSelector selector(motion);
+  TEST_ASSERT_EQUAL_INT(58, selector.GetExpression());
+}
+
+void test_expression_selector_stable_reading_stays_the_same(void) {
+  FakeMotionCapture motion;
+  motion.angleY = 20;
+  ExpressionSelector selector(motion);
+  int first = selector.GetExpression();
+  int second = selector.GetExpression();
+  TEST_ASSERT_EQUAL_INT(first, second);
+}
+
+// Regression test for a fixed bug: lastExpression used to start at -1,
+// only 1 away from a computed expression of 0 - inside the "< 2 = ignore"
+// quiet zone - so the selector got permanently stuck returning -1 whenever
+// the very first reading mapped to 0. lastExpression now starts far outside
+// the valid range, so the first reading is always accepted.
+void test_expression_selector_first_reading_of_zero_is_accepted(void) {
+  FakeMotionCapture motion;
+  motion.angleY = -300;
+  ExpressionSelector selector(motion);
+  TEST_ASSERT_EQUAL_INT(0, selector.GetExpression());
+}
+
+// ---------------------------------------------------------------------
+// ScaleNoteSelector
+// ---------------------------------------------------------------------
+
+void test_scale_note_selector_gate_closed_when_gyro_not_ready(void) {
+  FakeMotionCapture motion;
+  motion.angleX = 61;
+  GyroNoteSelector gyro(motion);
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1;
+  ScaleSelector scale(&s1, &s2, &s3);
+  ScaleNoteSelector selector(gyro, scale);
+
+  fakearduino::setMillis(20);
+  TEST_ASSERT_EQUAL_INT(-1, selector.GetNote());
+}
+
+void test_scale_note_selector_resolves_note_when_both_ready(void) {
+  FakeMotionCapture motion;
+  motion.angleX = 61;
+  GyroNoteSelector gyro(motion);
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1; // scale index 0
+  ScaleSelector scale(&s1, &s2, &s3);
+  ScaleNoteSelector selector(gyro, scale);
+
+  fakearduino::setMillis(20);
+  selector.GetNote(); // warm-up tick, gyro debounce still rejecting
+
+  fakearduino::setMillis(40);
+  TEST_ASSERT_EQUAL_INT(62, selector.GetNote()); // scale 0, cell 1 -> testScales[1]
+
+  fakearduino::setMillis(60);
+  TEST_ASSERT_EQUAL_INT(62, selector.GetNote()); // stable
+}
+
+void test_scale_note_selector_gate_closed_when_no_finger_active(void) {
+  FakeMotionCapture motion;
+  motion.angleX = 61;
+  GyroNoteSelector gyro(motion);
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1;
+  ScaleSelector scale(&s1, &s2, &s3);
+  ScaleNoteSelector selector(gyro, scale);
+
+  fakearduino::setMillis(20);
+  selector.GetNote();
+  fakearduino::setMillis(40);
+  selector.GetNote(); // note is now confirmed internally
+
+  fakearduino::setMillis(60);
+  s1.value = 0; // finger released -> scale gate closes
+  TEST_ASSERT_EQUAL_INT(-1, selector.GetNote());
+}
+
+int main(int argc, char **argv) {
+  UNITY_BEGIN();
+
+  RUN_TEST(test_touch_constructor_valid_port_sets_selected_port);
+  RUN_TEST(test_touch_constructor_invalid_port_leaves_selected_port_unset);
+  RUN_TEST(test_touch_get_sensor_value_low_returns_zero);
+  RUN_TEST(test_touch_get_sensor_value_high_normalizes_to_one);
+
+  RUN_TEST(test_hall_constructor_valid_port_sets_selected_port);
+  RUN_TEST(test_hall_constructor_invalid_port_leaves_selected_port_unset);
+  RUN_TEST(test_hall_get_sensor_value_invalid_port_returns_zero);
+  RUN_TEST(test_hall_get_sensor_value_applies_exponential_filter);
+
+  RUN_TEST(test_scale_selector_returns_negative_one_when_no_finger_active);
+  RUN_TEST(test_scale_selector_finger1_selects_scale_zero);
+  RUN_TEST(test_scale_selector_finger2_selects_scale_one);
+  RUN_TEST(test_scale_selector_finger3_selects_scale_two);
+  RUN_TEST(test_scale_selector_finger3_has_priority_over_finger1);
+
+  RUN_TEST(test_sustain_selector_inactive_with_zero_fingers);
+  RUN_TEST(test_sustain_selector_inactive_with_one_finger);
+  RUN_TEST(test_sustain_selector_active_with_two_fingers);
+  RUN_TEST(test_sustain_selector_active_with_three_fingers);
+
+  RUN_TEST(test_setup_gesture_inactive_when_not_all_fingers_active);
+  RUN_TEST(test_setup_gesture_active_when_all_fingers_active);
+
+  RUN_TEST(test_gyro_note_selector_within_throttle_window_ignores_sensor);
+  RUN_TEST(test_gyro_note_selector_requires_two_ticks_before_accepting_new_note);
+  RUN_TEST(test_gyro_note_selector_clamps_out_of_range_angle);
+
+  RUN_TEST(test_expression_selector_first_significant_reading_is_accepted);
+  RUN_TEST(test_expression_selector_stable_reading_stays_the_same);
+  RUN_TEST(test_expression_selector_first_reading_of_zero_is_accepted);
+
+  RUN_TEST(test_scale_note_selector_gate_closed_when_gyro_not_ready);
+  RUN_TEST(test_scale_note_selector_resolves_note_when_both_ready);
+  RUN_TEST(test_scale_note_selector_gate_closed_when_no_finger_active);
+
+  return UNITY_END();
+}

@@ -80,3 +80,7 @@ Al implementar nuevamnete un sensor touch, ahora con el único fin de decidir si
 Hubo un problema de latencia ya que el loop del esp estaba esperando 20ms y eso hacía que el touch para decidir si enviar info midi o no tuviera un delay suficientemente perceptible.
 Además de eso, el código del envío midi esaba enviando información mas rápido de lo que el buffer soportaba, por lo que se cortaba la conexión. Ahora agregué algunos guards para evitar la comunicación bluetooth a menos que haya un cambio real que requiera el envío de información y se eliminó tras esto, el delay del loop de 20ms dando como resultado un loop total de solo 2~3ms, imperceptible al oido, al menos en las pruebas. El delay y los errores del bluetooth quedaron así solucionados.
 
+#### 22/09/2026
+
+Una vez comprobada la forma de diseño final esperada para el prototipo se prosiguió a refactorizar todo el código basado en la experimentación previa. Ahora el código se predispone de forma modular, mucho mas clara y escalable permitiendo intercambiar componente y/o extender comportamiento. Además se refactorizó el DeviceModes para cambiar a estado de setup bajo la condición inicial de activar los 3 sensores touch a la vez mientras se esté dentro de los 2 segundos de inicialización del dispositivo.
+Se agregaron los tests faltantes para las clases básicas de captura y selección. Queda pendiente retrabajar y agregar tests para los modulos bluetooth.

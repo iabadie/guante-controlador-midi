@@ -1,18 +1,21 @@
 #ifndef EXPRESSION_SELECTOR_HPP
 #define EXPRESSION_SELECTOR_HPP
 
-#include "Modules/Capture/MotionCapture.hpp"
+#include "Modules/Capture/IMotionCapture.hpp"
 
-// Turns the raw gyroscope roll angle (MotionCapture) into a 0-127
+// Turns the raw gyroscope roll angle (IMotionCapture) into a 0-127
 // expression value.
 class ExpressionSelector {
   private:
-    MotionCapture* motionCapture;
+    IMotionCapture* motionCapture;
     float filteredPitch = 0.0f;
-    int lastExpression = -1;
+    // Starts far outside the valid 0-127 range (not just -1) so the very
+    // first reading always clears the "< 2 = ignore" quiet zone below,
+    // even when it computes to 0.
+    int lastExpression = -1000;
 
   public:
-    ExpressionSelector(MotionCapture& motionCapture);
+    ExpressionSelector(IMotionCapture& motionCapture);
     int GetExpression();
 };
 

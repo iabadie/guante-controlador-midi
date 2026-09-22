@@ -3,7 +3,7 @@
 
 const int MAX_NOTE_CHANGE_COUNT = 1;
 
-GyroNoteSelector::GyroNoteSelector(MotionCapture& newMotionCapture) {
+GyroNoteSelector::GyroNoteSelector(IMotionCapture& newMotionCapture) {
   motionCapture = &newMotionCapture;
 }
 

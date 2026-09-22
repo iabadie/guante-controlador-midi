@@ -1,7 +1,7 @@
 #include "ExpressionSelector.hpp"
 #include "Arduino.h"
 
-ExpressionSelector::ExpressionSelector(MotionCapture& newMotionCapture) {
+ExpressionSelector::ExpressionSelector(IMotionCapture& newMotionCapture) {
   motionCapture = &newMotionCapture;
 }
 

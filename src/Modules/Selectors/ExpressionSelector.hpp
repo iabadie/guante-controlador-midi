@@ -8,6 +8,8 @@
 class ExpressionSelector {
   private:
     IMotionCapture* motionCapture;
+    float minRange = -15;
+    float maxRange = 20;
     float filteredPitch = 0.0f;
     // Starts far outside the valid 0-127 range (not just -1) so the very
     // first reading always clears the "< 2 = ignore" quiet zone below,
@@ -16,6 +18,7 @@ class ExpressionSelector {
 
   public:
     ExpressionSelector(IMotionCapture& motionCapture);
+    void SetRange(float min, float max);
     int GetExpression();
 };
 

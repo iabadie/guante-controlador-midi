@@ -15,6 +15,10 @@ ScaleNoteSelector::ScaleNoteSelector(GyroNoteSelector& newGyroNoteSelector, Scal
   scaleSelector = &newScaleSelector;
 }
 
+void ScaleNoteSelector::SetNoteRange(float min, float max) {
+  gyroNoteSelector->SetRange(min, max);
+}
+
 int ScaleNoteSelector::GetNote() {
   int noteCell = gyroNoteSelector->GetNote();
   int currentSelectedScale = scaleSelector->GetCurrentScale();

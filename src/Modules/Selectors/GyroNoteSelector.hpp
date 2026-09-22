@@ -8,6 +8,8 @@
 class GyroNoteSelector {
   private:
     IMotionCapture* motionCapture;
+    float minRange = 0;
+    float maxRange = 120;
     float filteredNoteValue = 0.0f;
     int lastNote = -1;
     int noteChangeCount = 0;
@@ -15,6 +17,7 @@ class GyroNoteSelector {
 
   public:
     GyroNoteSelector(IMotionCapture& motionCapture);
+    void SetRange(float min, float max);
     int GetNote();
 };
 

@@ -10,48 +10,29 @@ void InternalMemoryManager::begin() {
 
 // Update method
 void InternalMemoryManager::updateVariables() {
-  minScaleRange = readMinScaleRange();
-  maxScaleRange = readMaxScaleRange();
-  minVolumeRange = readMinVolumeRange();
-  maxVolumeRange = readMaxVolumeRange();
-  sustainActive = readSustainActive();
-  scaleSwitchActive = readScaleSwitchActive();
+  minNoteRange = readMinNoteRange();
+  maxNoteRange = readMaxNoteRange();
+  minExpressionRange = readMinExpressionRange();
+  maxExpressionRange = readMaxExpressionRange();
   readScalesRange(scales, SCALES_RANGE_SIZE);
-  // Serial.println("Scales array:");
-
-  //   for (size_t i = 0; i < SCALES_RANGE_SIZE; ++i) {
-  //       if (scales[i] == -1) break; // marcador de fin de cadena
-  //       Serial.print(scales[i]);
-  //       Serial.print(" ");
-  //   }
-
-  //   Serial.println(); // salto de línea al final
 }
 
 // Getters
 
-float InternalMemoryManager::getMinScaleRange() {
-  return minScaleRange;
+float InternalMemoryManager::getMinNoteRange() {
+  return minNoteRange;
 }
 
-float InternalMemoryManager::getMaxScaleRange() {
-  return maxScaleRange;
+float InternalMemoryManager::getMaxNoteRange() {
+  return maxNoteRange;
 }
 
-float InternalMemoryManager::getMinVolumeRange() {
-  return minVolumeRange;
+float InternalMemoryManager::getMinExpressionRange() {
+  return minExpressionRange;
 }
 
-float InternalMemoryManager::getMaxVolumeRange() {
-  return maxVolumeRange;
-}
-
-bool InternalMemoryManager::getSustainActive() {
-  return sustainActive;
-}
-
-bool InternalMemoryManager::getScaleSwitchActive() {
-  return scaleSwitchActive;
+float InternalMemoryManager::getMaxExpressionRange() {
+  return maxExpressionRange;
 }
 
 int* InternalMemoryManager::getScales() {
@@ -62,43 +43,29 @@ int* InternalMemoryManager::getScales() {
 // Memory methods
 
 // writters
-void InternalMemoryManager::writeMinScaleRange(float value) {
-  EEPROM.put(ROTATION_MIN_RANGE_INDEX, value);
+void InternalMemoryManager::writeMinNoteRange(float value) {
+  EEPROM.put(NOTE_MIN_RANGE_INDEX, value);
   EEPROM.commit();
   delay(50);
   updateVariables();
 }
 
-void InternalMemoryManager::writeMaxScaleRange(float value) {
-  EEPROM.put(ROTATION_MAX_RANGE_INDEX, value);
+void InternalMemoryManager::writeMaxNoteRange(float value) {
+  EEPROM.put(NOTE_MAX_RANGE_INDEX, value);
   EEPROM.commit();
   delay(50);
   updateVariables();
 }
 
-void InternalMemoryManager::writeMaxVolumeRange(float value) {
-  EEPROM.put(VOLUME_MAX_RANGE_INDEX, value);
+void InternalMemoryManager::writeMinExpressionRange(float value) {
+  EEPROM.put(EXPRESSION_MIN_RANGE_INDEX, value);
   EEPROM.commit();
   delay(50);
   updateVariables();
 }
 
-void InternalMemoryManager::writeMinVolumeRange(float value) {
-  EEPROM.put(VOLUME_MIN_RANGE_INDEX, value);
-  EEPROM.commit();
-  delay(50);
-  updateVariables();
-}
-
-void InternalMemoryManager::writeSustainActive(bool value) {
-  EEPROM.put(SUSTAIN_ACTIVE_INDEX, value);
-  EEPROM.commit();
-  delay(50);
-  updateVariables();
-}
-
-void InternalMemoryManager::writeScaleSwitchActive(bool value) {
-  EEPROM.put(SCALE_SWITCH_ACTIVE_INDEX, value);
+void InternalMemoryManager::writeMaxExpressionRange(float value) {
+  EEPROM.put(EXPRESSION_MAX_RANGE_INDEX, value);
   EEPROM.commit();
   delay(50);
   updateVariables();
@@ -122,39 +89,27 @@ void InternalMemoryManager::writeScalesRange(const int* scales, size_t count) {
 }
 
 // Readers
-float InternalMemoryManager::readMinScaleRange() {
-  float value = -50;
-  EEPROM.get(ROTATION_MIN_RANGE_INDEX, value);
+float InternalMemoryManager::readMinNoteRange() {
+  float value = 0;
+  EEPROM.get(NOTE_MIN_RANGE_INDEX, value);
   return value;
 }
 
-float InternalMemoryManager::readMaxScaleRange() {
-  float value = 50;
-  EEPROM.get(ROTATION_MAX_RANGE_INDEX, value);
-  return value;
-}
-
-float InternalMemoryManager::readMinVolumeRange() {
-  float value = 30;
-  EEPROM.get(VOLUME_MIN_RANGE_INDEX, value);
-  return value;
-}
-
-float InternalMemoryManager::readMaxVolumeRange() {
+float InternalMemoryManager::readMaxNoteRange() {
   float value = 120;
-  EEPROM.get(VOLUME_MAX_RANGE_INDEX, value);
+  EEPROM.get(NOTE_MAX_RANGE_INDEX, value);
   return value;
 }
 
-bool InternalMemoryManager::readSustainActive() {
-  bool value = true;
-  EEPROM.get(SUSTAIN_ACTIVE_INDEX, value);
+float InternalMemoryManager::readMinExpressionRange() {
+  float value = -15;
+  EEPROM.get(EXPRESSION_MIN_RANGE_INDEX, value);
   return value;
 }
 
-bool InternalMemoryManager::readScaleSwitchActive() {
-  bool value = true;
-  EEPROM.get(SCALE_SWITCH_ACTIVE_INDEX, value);
+float InternalMemoryManager::readMaxExpressionRange() {
+  float value = 20;
+  EEPROM.get(EXPRESSION_MAX_RANGE_INDEX, value);
   return value;
 }
 

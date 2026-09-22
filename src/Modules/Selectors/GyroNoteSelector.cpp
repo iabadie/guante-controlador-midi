@@ -7,6 +7,11 @@ GyroNoteSelector::GyroNoteSelector(IMotionCapture& newMotionCapture) {
   motionCapture = &newMotionCapture;
 }
 
+void GyroNoteSelector::SetRange(float min, float max) {
+  minRange = min;
+  maxRange = max;
+}
+
 int GyroNoteSelector::GetNote()
 {
     if (millis() - lastMotionRead < 20) {
@@ -21,8 +26,8 @@ int GyroNoteSelector::GetNote()
         pitch * 0.80f;
     int newNote = map(
         (int)filteredNoteValue,
-        0,
-          120,
+        (int)minRange,
+          (int)maxRange,
           0,
           4
     );

@@ -203,6 +203,19 @@ void test_gyro_note_selector_clamps_out_of_range_angle(void) {
   TEST_ASSERT_EQUAL_INT(4, selector.GetNote());
 }
 
+void test_gyro_note_selector_custom_range_changes_mapping(void) {
+  FakeMotionCapture motion;
+  motion.angleX = 4;
+  GyroNoteSelector selector(motion);
+  selector.SetRange(0, 4); // narrow range instead of the 0-120 default
+
+  fakearduino::setMillis(20);
+  TEST_ASSERT_EQUAL_INT(-1, selector.GetNote());
+
+  fakearduino::setMillis(40);
+  TEST_ASSERT_EQUAL_INT(3, selector.GetNote()); // would be 0 with the default range
+}
+
 // ---------------------------------------------------------------------
 // ExpressionSelector
 // ---------------------------------------------------------------------
@@ -233,6 +246,14 @@ void test_expression_selector_first_reading_of_zero_is_accepted(void) {
   motion.angleY = -300;
   ExpressionSelector selector(motion);
   TEST_ASSERT_EQUAL_INT(0, selector.GetExpression());
+}
+
+void test_expression_selector_custom_range_changes_mapping(void) {
+  FakeMotionCapture motion;
+  motion.angleY = 100;
+  ExpressionSelector selector(motion);
+  selector.SetRange(0, 100); // instead of the -15..20 default
+  TEST_ASSERT_EQUAL_INT(6, selector.GetExpression()); // would be 72 with the default range
 }
 
 // ---------------------------------------------------------------------
@@ -320,10 +341,12 @@ int main(int argc, char **argv) {
   RUN_TEST(test_gyro_note_selector_within_throttle_window_ignores_sensor);
   RUN_TEST(test_gyro_note_selector_requires_two_ticks_before_accepting_new_note);
   RUN_TEST(test_gyro_note_selector_clamps_out_of_range_angle);
+  RUN_TEST(test_gyro_note_selector_custom_range_changes_mapping);
 
   RUN_TEST(test_expression_selector_first_significant_reading_is_accepted);
   RUN_TEST(test_expression_selector_stable_reading_stays_the_same);
   RUN_TEST(test_expression_selector_first_reading_of_zero_is_accepted);
+  RUN_TEST(test_expression_selector_custom_range_changes_mapping);
 
   RUN_TEST(test_scale_note_selector_gate_closed_when_gyro_not_ready);
   RUN_TEST(test_scale_note_selector_resolves_note_when_both_ready);

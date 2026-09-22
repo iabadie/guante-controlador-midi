@@ -55,8 +55,8 @@ class WriteCallbackRotation : public BLECharacteristicCallbacks {
     size_t pos = value.find(' ');
     std::string minRot = value.substr(0, pos);
     std::string maxRot = value.substr(pos + 1);
-    memoryManager->writeMinScaleRange(atof(minRot.c_str()));
-    memoryManager->writeMaxScaleRange(atof(maxRot.c_str()));
+    memoryManager->writeMinNoteRange(atof(minRot.c_str()));
+    memoryManager->writeMaxNoteRange(atof(maxRot.c_str()));
     Serial.print("Rango de rotación actualizado: ");
     Serial.print(minRot.c_str());
     Serial.print(" - ");
@@ -69,16 +69,10 @@ class WriteCallbackVolume : public BLECharacteristicCallbacks {
     std::string value = pChar->getValue();
     if (!(pChar->getUUID().equals(BLEUUID(CHAR_UUID_VOLUME_MEAS)))) return;
     if (value.empty()) return;
-    Serial.println("OnWrite  volume callback triggered");
-    size_t pos = value.find(' ');
-    std::string minVol = value.substr(0, pos);
-    std::string maxVol = value.substr(pos + 1);
-    memoryManager->writeMinVolumeRange(atof(minVol.c_str()));
-    memoryManager->writeMaxVolumeRange(atof(maxVol.c_str()));
-    Serial.print("Rango de Volumen actualizado: ");
-    Serial.print(minVol.c_str());
-    Serial.print(" - ");
-    Serial.println(maxVol.c_str());
+    // Volume is no longer a MIDI parameter (InternalMemoryManager dropped
+    // its min/max volume range). Left as a no-op for now; this whole
+    // characteristic is up for rework in the next BLE pass.
+    Serial.println("OnWrite volume callback triggered - ignored, volume range no longer stored");
   }
 };
 

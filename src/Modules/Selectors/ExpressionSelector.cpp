@@ -5,6 +5,11 @@ ExpressionSelector::ExpressionSelector(IMotionCapture& newMotionCapture) {
   motionCapture = &newMotionCapture;
 }
 
+void ExpressionSelector::SetRange(float min, float max) {
+  minRange = min;
+  maxRange = max;
+}
+
 int ExpressionSelector::GetExpression()
 {
     float pitch = motionCapture->getAngleY();
@@ -14,8 +19,8 @@ int ExpressionSelector::GetExpression()
         pitch * 0.05f;
     int expression = map(
         (int)filteredPitch,
-        -15,
-          20,
+        (int)minRange,
+          (int)maxRange,
           0,
           127
     );

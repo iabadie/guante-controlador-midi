@@ -94,7 +94,7 @@ void BLEConfig::begin(InternalMemoryManager* internalMemoryManager) {
 
   BLEServer* pServer = BLEDevice::createServer();
 
-  BLEService* pService = pServer->createService(SERVICE_UUID);
+  BLEService* pService = pServer->createService(BLEUUID(SERVICE_UUID), 30);
 
   Serial.println("Services created");
 

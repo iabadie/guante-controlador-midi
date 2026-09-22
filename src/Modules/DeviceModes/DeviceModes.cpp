@@ -20,49 +20,64 @@ void DeviceModes::begin(MotionCapture& newMotionCapture,
     ExpressionSelector& newExpressionSelector,
     SustainSelector& newSustainSelector,
     ScaleNoteSelector& newScaleNoteSelector,
+    SetupGestureSelector& newSetupGestureSelector,
     InternalMemoryManager& newInternalMemoryManager,
     BleMidi& newBleMidi) {
   motionCapture = &newMotionCapture;
   expressionSelector = &newExpressionSelector;
   sustainSelector = &newSustainSelector;
   scaleNoteSelector = &newScaleNoteSelector;
+  setupGestureSelector = &newSetupGestureSelector;
   memoryManager = &newInternalMemoryManager;
   bleMidi = &newBleMidi;
   motionCapture->initializeMotionCapture();
+  selectionStartTime = millis();
 }
 
 // MODE STARTUP METHODS
 void DeviceModes::onSetupStart() {
   bleConfig.begin(memoryManager);
-  currentState = SETUP_STATE;
+  currentState = DeviceState::Setup;
   Serial.println("SETUP MODE Executing...");
 }
 
 void DeviceModes::onInstrumentStart() {
   bleMidi->startBleMidiConection();
   memoryManager->updateVariables();
-  currentState = EXECUTE_STATE;
+  currentState = DeviceState::Instrument;
   Serial.println("INSTRUMENT MODE Executing...");
 }
 
 // STATE MODE SELECTION
 void DeviceModes::execute() {
-  if (currentState == SELECTION_STATE) {
-    onSelectionMode();
-  } else if (currentState == SETUP_STATE) {
-    onSetupMode();
-  } else if (currentState == EXECUTE_STATE) {
-    onInstrumentMode();
+  switch (currentState) {
+    case DeviceState::Selection:
+      onSelectionMode();
+      break;
+    case DeviceState::Setup:
+      onSetupMode();
+      break;
+    case DeviceState::Instrument:
+      onInstrumentMode();
+      break;
   }
 }
 
 
 // DEVICE OPERATIVE MODE METHODS
 
+// Holds the device in Selection for SETUP_GESTURE_WINDOW_MS after boot,
+// checking every tick for the 3-finger setup gesture. If it's detected,
+// switches into Setup mode; otherwise, once the window elapses, defaults
+// to Instrument mode.
 void DeviceModes::onSelectionMode() {
+  if (millis() - selectionStartTime < SETUP_GESTURE_WINDOW_MS) {
+    if (setupGestureSelector->IsActive()) {
+      onSetupStart();
+    }
+    return;
+  }
   onInstrumentStart();
-  // onSetupStart();
-  delay(10);
 }
 
 void DeviceModes::onSetupMode() {

@@ -8,6 +8,7 @@
 #include "Modules/Selectors/ScaleSelector.hpp"
 #include "Modules/Selectors/SustainSelector.hpp"
 #include "Modules/Selectors/ScaleNoteSelector.hpp"
+#include "Modules/Selectors/SetupGestureSelector.hpp"
 #include "Modules/InternalMemoryManager/InternalMemoryManager.hpp"
 #include "Modules/Utils/Ports.hpp"
 
@@ -26,6 +27,8 @@ ScaleSelector scaleSelector = ScaleSelector(&scaleTouch1, &scaleTouch2, &scaleTo
 SustainSelector sustainSelector = SustainSelector(&scaleTouch1, &scaleTouch2, &scaleTouch3);
 // Combines the gyroscope note-cell with the touch-selected scale into the actual MIDI note.
 ScaleNoteSelector scaleNoteSelector = ScaleNoteSelector(gyroNoteSelector, scaleSelector);
+// Boot gesture (all 3 scale fingers at once) to enter setup mode.
+SetupGestureSelector setupGestureSelector = SetupGestureSelector(&scaleTouch1, &scaleTouch2, &scaleTouch3);
 
 BleMidi blemidi = BleMidi();
 DeviceModes deviceModes = DeviceModes();
@@ -35,7 +38,7 @@ InternalMemoryManager internalMemoryManager = InternalMemoryManager();
 void setup() {
   Serial.begin(115200);
   internalMemoryManager.begin();
-  deviceModes.begin(motionCapture, expressionSelector, sustainSelector, scaleNoteSelector, internalMemoryManager, blemidi);
+  deviceModes.begin(motionCapture, expressionSelector, sustainSelector, scaleNoteSelector, setupGestureSelector, internalMemoryManager, blemidi);
 }
 
 void loop() {

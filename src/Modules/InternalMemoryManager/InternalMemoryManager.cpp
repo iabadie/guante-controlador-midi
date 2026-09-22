@@ -123,31 +123,31 @@ void InternalMemoryManager::writeScalesRange(const int* scales, size_t count) {
 
 // Readers
 float InternalMemoryManager::readMinScaleRange() {
-  float value;
+  float value = -50;
   EEPROM.get(ROTATION_MIN_RANGE_INDEX, value);
   return value;
 }
 
 float InternalMemoryManager::readMaxScaleRange() {
-  float value;
+  float value = 50;
   EEPROM.get(ROTATION_MAX_RANGE_INDEX, value);
   return value;
 }
 
 float InternalMemoryManager::readMinVolumeRange() {
-  float value;
+  float value = 30;
   EEPROM.get(VOLUME_MIN_RANGE_INDEX, value);
   return value;
 }
 
 float InternalMemoryManager::readMaxVolumeRange() {
-  float value;
+  float value = 120;
   EEPROM.get(VOLUME_MAX_RANGE_INDEX, value);
   return value;
 }
 
 bool InternalMemoryManager::readSustainActive() {
-  bool value;
+  bool value = true;
   EEPROM.get(SUSTAIN_ACTIVE_INDEX, value);
   return value;
 }

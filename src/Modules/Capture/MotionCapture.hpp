@@ -3,13 +3,12 @@
 class MotionCapture {
   public:
     MotionCapture();
-    void setup();
     void initializeMotionCapture();
     float calculateRotation();
     bool isShaking();
-    int getExpressionValue();
-    int getNoteValue();
     bool isSustain();
+    float getAngleX();
+    float getAngleY();
 };
 
 #endif // MOTION_CAPTURE_HPP

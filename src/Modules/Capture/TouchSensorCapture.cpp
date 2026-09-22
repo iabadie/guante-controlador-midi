@@ -1,6 +1,6 @@
 #include "TouchSensorCapture.hpp"
 #include "Arduino.h"
-#include "../Utils/Ports.cpp"
+#include "Modules/Utils/Ports.hpp"
 
 TouchSensorCapture::TouchSensorCapture(int readPort, int newId) {
   id = newId;
@@ -19,11 +19,10 @@ TouchSensorCapture::TouchSensorCapture(int readPort, int newId) {
 }
 
 /**
- * @brief GetSensorValue returns the pure hall sensor value after apply a correction filter.
- * 
- * @return int 
+ * @brief GetSensorValue returns 1 when the finger is touching the sensor, 0 otherwise.
+ *
+ * @return int
  */
-
 int TouchSensorCapture::GetSensorValue() {
   int value = digitalRead(selectedPort);
   if (value == 0) {

@@ -25,12 +25,7 @@ void MotionCapture::initializeMotionCapture() {
   Wire.begin();
   mpu6050.begin();
   mpu6050.calcGyroOffsets(true);
-  int lastExpression = -1;
   Serial.println("MOTION CAPTURE INITIALIZED");
-}
-
-void MotionCapture::setup() {
-
 }
 
 float MotionCapture::calculateRotation() {
@@ -38,7 +33,7 @@ float MotionCapture::calculateRotation() {
   float angleY = mpu6050.getAngleY();
   float gyroAngleY = mpu6050.getGyroAngleY();
   Serial.println("angle: " + String(angleY) + "       gyro: " + String(gyroAngleY));
-  
+
   return angleY;
 }
 
@@ -83,84 +78,6 @@ bool MotionCapture::isShaking() {
   return shaking;
 }
 
-float filteredNoteValue = 0.0f;
-int lastNote = -1;
-int noteChangeCount = 0;
-const int MAX_COUNT_CHANGE_COUNT = 1;
-float lastMotionRead = 0;
-
-int MotionCapture::getNoteValue()
-{
-    if (millis() - lastMotionRead < 20) {
-        return lastNote;
-    }
-    lastMotionRead = millis();
-    mpu6050.update();
-
-    float pitch = mpu6050.getAngleX();
-
-    filteredNoteValue =
-        filteredNoteValue * 0.20f +
-        pitch * 0.80f;
-    int newNote = map(
-        (int)filteredNoteValue,
-        0,
-          120,
-          0,
-          4
-    );
-
-    newNote = constrain(
-        newNote,
-        0,
-        4
-    );
-    if (newNote != lastNote && noteChangeCount < MAX_COUNT_CHANGE_COUNT) {
-      noteChangeCount++;
-      return lastNote;
-    }
-
-    lastNote = newNote;
-    noteChangeCount = 0;
-    return newNote;
-}
-
-float filteredPitch = 0.0f;
-int lastExpression = -1;
-
-int MotionCapture::getExpressionValue()
-{
-    mpu6050.update();
-
-    float pitch = mpu6050.getAngleY();
-
-    filteredPitch =
-        filteredPitch * 0.95f +
-        pitch * 0.05f;
-    int expression = map(
-        (int)filteredPitch,
-        -15,
-          20,
-          0,
-          127
-    );
-
-    expression = constrain(
-        expression,
-        0,
-        127
-    );
-
-    if(expression < 5)
-        expression = 0;
-
-    if(abs(expression - lastExpression) < 2)
-        return lastExpression;
-
-    lastExpression = expression;
-    return expression;
-}
-
 float filteredSustainValue = 0.0f;
 
 bool MotionCapture::isSustain()
@@ -186,8 +103,25 @@ bool MotionCapture::isSustain()
         127
     );
 
-    // Serial.println("SUSTAIN: " + String(newSustain > 100) + "   " + String(newSustain));
-
     return newSustain > 100;
 }
 
+/**
+ * @brief Raw pitch angle (X axis) reading, used by the note selection logic.
+ *
+ * @return float
+ */
+float MotionCapture::getAngleX() {
+  mpu6050.update();
+  return mpu6050.getAngleX();
+}
+
+/**
+ * @brief Raw roll angle (Y axis) reading, used by the expression/rotation logic.
+ *
+ * @return float
+ */
+float MotionCapture::getAngleY() {
+  mpu6050.update();
+  return mpu6050.getAngleY();
+}

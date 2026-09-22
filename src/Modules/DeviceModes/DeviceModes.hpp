@@ -1,10 +1,11 @@
 #ifndef DEVICE_MODES_HPP
 #define DEVICE_MODES_HPP
 
-#include "Modules/MotionCapture/MotionCapture.hpp"
+#include "Modules/Capture/MotionCapture.hpp"
+#include "Modules/Selectors/ExpressionSelector.hpp"
+#include "Modules/Selectors/SustainSelector.hpp"
+#include "Modules/Selectors/ScaleNoteSelector.hpp"
 #include "Modules/InternalMemoryManager/InternalMemoryManager.hpp"
-#include "Modules/ScalesController/ScalesController.hpp"
-#include "Modules/VolumeController/VolumeController.hpp"
 #include "Modules/BleMidi/BleMidi.hpp"
 
 const int SELECTION_STATE = 0;
@@ -17,17 +18,19 @@ class DeviceModes {
     bool isOnSelection = true;
     int currentState = SELECTION_STATE;
     MotionCapture* motionCapture;
+    ExpressionSelector* expressionSelector;
+    SustainSelector* sustainSelector;
+    ScaleNoteSelector* scaleNoteSelector;
     InternalMemoryManager* memoryManager;
-    ScalesController* scalesController;
-    VolumeController* volumeController;
     BleMidi* bleMidi;
 
   public:
     DeviceModes();
     void begin(MotionCapture& newMotionCapture,
+      ExpressionSelector& newExpressionSelector,
+      SustainSelector& newSustainSelector,
+      ScaleNoteSelector& newScaleNoteSelector,
       InternalMemoryManager& internalMemoryManager,
-      ScalesController& newScalesController,
-      VolumeController& newVolumeController,
       BleMidi& newBleMidi);
     void execute();
     void onSelectionMode();

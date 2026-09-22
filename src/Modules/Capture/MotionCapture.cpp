@@ -28,15 +28,6 @@ void MotionCapture::initializeMotionCapture() {
   Serial.println("MOTION CAPTURE INITIALIZED");
 }
 
-float MotionCapture::calculateRotation() {
-  mpu6050.update();
-  float angleY = mpu6050.getAngleY();
-  float gyroAngleY = mpu6050.getGyroAngleY();
-  Serial.println("angle: " + String(angleY) + "       gyro: " + String(gyroAngleY));
-
-  return angleY;
-}
-
 unsigned long lastShakeTime = 0;
 const unsigned long SHAKE_COOLDOWN = 500; // ms
 bool shaking = false;

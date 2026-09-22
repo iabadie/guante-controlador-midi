@@ -7,9 +7,11 @@
 #include <vector>
 #include <string>
 
-BLECharacteristic* pCharScaleRangeRead = nullptr;
-BLECharacteristic* pCharRotationRead = nullptr;
-BLECharacteristic* pCharVolumeRead = nullptr;
+BLECharacteristic* pCharScalesRead = nullptr;
+BLECharacteristic* pCharNoteRangeRead = nullptr;
+BLECharacteristic* pCharNoteLiveRead = nullptr;
+BLECharacteristic* pCharExpressionRangeRead = nullptr;
+BLECharacteristic* pCharExpressionLiveRead = nullptr;
 InternalMemoryManager* memoryManager;
 
 // HELPER
@@ -32,55 +34,61 @@ int* stringToIntArray(const std::string& input, size_t& outCount) {
   return arr;
 }
 
-class WriteCallbackScale : public BLECharacteristicCallbacks {
+class WriteCallbackScales : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic* pChar) {
     std::string value = pChar->getValue();
-    if (!(pChar->getUUID().equals(BLEUUID(CHAR_UUID_SCALE_RANGE)))) return;
+    if (!(pChar->getUUID().equals(BLEUUID(CHAR_UUID_SCALES_WRITE)))) return;
     if (value.empty()) return;
-    Serial.println("OnWrite Scale callback triggered");
+    Serial.println("OnWrite Scales callback triggered");
     size_t count = 0;
     int* values = stringToIntArray(value, count);
     memoryManager->writeScalesRange(values, count);
     delete[] values;
-    Serial.print("Rango de escala actualizado: "); Serial.println(value.c_str());
+    Serial.print("Escalas actualizadas: "); Serial.println(value.c_str());
   }
 };
 
-class WriteCallbackRotation : public BLECharacteristicCallbacks {
+class WriteCallbackNoteRange : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic* pChar) {
     std::string value = pChar->getValue();
-    if (!(pChar->getUUID().equals(BLEUUID(CHAR_UUID_ROTATION_MEAS)))) return;
+    if (!(pChar->getUUID().equals(BLEUUID(CHAR_UUID_NOTE_RANGE_WRITE)))) return;
     if (value.empty()) return;
-    Serial.println("OnWrite  rotation callback triggered");
+    Serial.println("OnWrite Note range callback triggered");
     size_t pos = value.find(' ');
-    std::string minRot = value.substr(0, pos);
-    std::string maxRot = value.substr(pos + 1);
-    memoryManager->writeMinNoteRange(atof(minRot.c_str()));
-    memoryManager->writeMaxNoteRange(atof(maxRot.c_str()));
-    Serial.print("Rango de rotación actualizado: ");
-    Serial.print(minRot.c_str());
+    std::string minVal = value.substr(0, pos);
+    std::string maxVal = value.substr(pos + 1);
+    memoryManager->writeMinNoteRange(atof(minVal.c_str()));
+    memoryManager->writeMaxNoteRange(atof(maxVal.c_str()));
+    Serial.print("Rango de nota actualizado: ");
+    Serial.print(minVal.c_str());
     Serial.print(" - ");
-    Serial.println(maxRot.c_str());
+    Serial.println(maxVal.c_str());
   }
 };
 
-class WriteCallbackVolume : public BLECharacteristicCallbacks {
+class WriteCallbackExpressionRange : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic* pChar) {
     std::string value = pChar->getValue();
-    if (!(pChar->getUUID().equals(BLEUUID(CHAR_UUID_VOLUME_MEAS)))) return;
+    if (!(pChar->getUUID().equals(BLEUUID(CHAR_UUID_EXPRESSION_RANGE_WRITE)))) return;
     if (value.empty()) return;
-    // Volume is no longer a MIDI parameter (InternalMemoryManager dropped
-    // its min/max volume range). Left as a no-op for now; this whole
-    // characteristic is up for rework in the next BLE pass.
-    Serial.println("OnWrite volume callback triggered - ignored, volume range no longer stored");
+    Serial.println("OnWrite Expression range callback triggered");
+    size_t pos = value.find(' ');
+    std::string minVal = value.substr(0, pos);
+    std::string maxVal = value.substr(pos + 1);
+    memoryManager->writeMinExpressionRange(atof(minVal.c_str()));
+    memoryManager->writeMaxExpressionRange(atof(maxVal.c_str()));
+    Serial.print("Rango de expresividad actualizado: ");
+    Serial.print(minVal.c_str());
+    Serial.print(" - ");
+    Serial.println(maxVal.c_str());
   }
 };
 
 BLEConfig::BLEConfig() {}
 
-void BLEConfig::begin(InternalMemoryManager* interalMemoryManager) {
+void BLEConfig::begin(InternalMemoryManager* internalMemoryManager) {
   Serial.println("INITIALIZING BLEConfig...");
-  memoryManager = interalMemoryManager;
+  memoryManager = internalMemoryManager;
 
   BLEDevice::init("Hand Music Proto");
 
@@ -89,89 +97,118 @@ void BLEConfig::begin(InternalMemoryManager* interalMemoryManager) {
   BLEService* pService = pServer->createService(SERVICE_UUID);
 
   Serial.println("Services created");
-  
-  // Scale characteristics callbacks
-  
-  BLECharacteristic* pCharScaleRange = pService->createCharacteristic(
-    CHAR_UUID_SCALE_RANGE,
+
+  // Scales characteristics
+
+  BLECharacteristic* pCharScalesWrite = pService->createCharacteristic(
+    CHAR_UUID_SCALES_WRITE,
     BLECharacteristic::PROPERTY_WRITE
   );
-  pCharScaleRange->setCallbacks(new WriteCallbackScale());
+  pCharScalesWrite->setCallbacks(new WriteCallbackScales());
 
-  pCharScaleRangeRead = pService->createCharacteristic(
-    CHAR_UUID_SCALE_RANGE_READ,
+  pCharScalesRead = pService->createCharacteristic(
+    CHAR_UUID_SCALES_READ,
     BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
   );
-  BLE2902* descScaleRange = new BLE2902();
-  descScaleRange->setNotifications(true);
-  pCharScaleRangeRead->addDescriptor(descScaleRange);
-  Serial.println("Scale Range Char created");
-  
-  
-  // Rotation characteristics callbacks
-  
-  BLECharacteristic*  pCharRotation = pService->createCharacteristic(
-    CHAR_UUID_ROTATION_MEAS,
+  BLE2902* descScales = new BLE2902();
+  descScales->setNotifications(true);
+  pCharScalesRead->addDescriptor(descScales);
+  Serial.println("Scales Chars created");
+
+  // Note range + live value characteristics
+
+  BLECharacteristic* pCharNoteRangeWrite = pService->createCharacteristic(
+    CHAR_UUID_NOTE_RANGE_WRITE,
     BLECharacteristic::PROPERTY_WRITE
   );
-  pCharRotation->setCallbacks(new WriteCallbackRotation());
+  pCharNoteRangeWrite->setCallbacks(new WriteCallbackNoteRange());
 
-  pCharRotationRead = pService->createCharacteristic(
-    CHAR_UUID_ROTATION_MEAS_READ,
+  pCharNoteRangeRead = pService->createCharacteristic(
+    CHAR_UUID_NOTE_RANGE_READ,
     BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
   );
-  BLE2902* descRotation = new BLE2902();
-  descRotation->setNotifications(true);
-  pCharRotationRead->addDescriptor(descRotation);
-  Serial.println("Rotation Char created");
-  
-  // Volume characteristics callbacks 
-  BLECharacteristic* pCharVolume = pService->createCharacteristic(
-    CHAR_UUID_VOLUME_MEAS,
+  BLE2902* descNoteRange = new BLE2902();
+  descNoteRange->setNotifications(true);
+  pCharNoteRangeRead->addDescriptor(descNoteRange);
+
+  pCharNoteLiveRead = pService->createCharacteristic(
+    CHAR_UUID_NOTE_LIVE_READ,
+    BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
+  );
+  BLE2902* descNoteLive = new BLE2902();
+  descNoteLive->setNotifications(true);
+  pCharNoteLiveRead->addDescriptor(descNoteLive);
+  Serial.println("Note range/live Chars created");
+
+  // Expression range + live value characteristics
+
+  BLECharacteristic* pCharExpressionRangeWrite = pService->createCharacteristic(
+    CHAR_UUID_EXPRESSION_RANGE_WRITE,
     BLECharacteristic::PROPERTY_WRITE
   );
-  pCharVolume->setCallbacks(new WriteCallbackVolume());
+  pCharExpressionRangeWrite->setCallbacks(new WriteCallbackExpressionRange());
 
-  pCharVolumeRead = pService->createCharacteristic(
-    CHAR_UUID_VOLUME_MEAS_READ,
+  pCharExpressionRangeRead = pService->createCharacteristic(
+    CHAR_UUID_EXPRESSION_RANGE_READ,
     BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
   );
-  BLE2902* descVolume = new BLE2902();
-  descVolume->setNotifications(true);
-  pCharVolumeRead->addDescriptor(descVolume);
-  Serial.println("Volume Char created");
+  BLE2902* descExpressionRange = new BLE2902();
+  descExpressionRange->setNotifications(true);
+  pCharExpressionRangeRead->addDescriptor(descExpressionRange);
 
-  
+  pCharExpressionLiveRead = pService->createCharacteristic(
+    CHAR_UUID_EXPRESSION_LIVE_READ,
+    BLECharacteristic::PROPERTY_NOTIFY | BLECharacteristic::PROPERTY_READ
+  );
+  BLE2902* descExpressionLive = new BLE2902();
+  descExpressionLive->setNotifications(true);
+  pCharExpressionLiveRead->addDescriptor(descExpressionLive);
+  Serial.println("Expression range/live Chars created");
+
   pService->start();
   Serial.print("Service started with UUID: "); Serial.println(pService->getUUID().toString().c_str());
-  
+
   BLEAdvertising* pAdvertising = BLEDevice::getAdvertising();
-  
+
   pAdvertising->addServiceUUID(SERVICE_UUID);
-  
+
   pAdvertising->start();
   Serial.print("Advertising started with UUID: "); Serial.println(SERVICE_UUID);
-  
+
   Serial.println("BLEConfig INITIALIZED");
 }
 
-void BLEConfig::notifyScalesRange(const char* value) {
-  if (pCharScaleRangeRead) {
-    pCharScaleRangeRead->setValue(value);
-    pCharScaleRangeRead->notify();
+void BLEConfig::notifyScales(const char* value) {
+  if (pCharScalesRead) {
+    pCharScalesRead->setValue(value);
+    pCharScalesRead->notify();
   }
 }
 
-void BLEConfig::notifyRotation(const char* value) {
-  if (pCharRotationRead) {
-    pCharRotationRead->setValue(value);
-    pCharRotationRead->notify();
+void BLEConfig::notifyNoteRange(const char* value) {
+  if (pCharNoteRangeRead) {
+    pCharNoteRangeRead->setValue(value);
+    pCharNoteRangeRead->notify();
   }
 }
 
-void BLEConfig::notifyVolume(const char* value) {
-  if (pCharVolumeRead) {
-    pCharVolumeRead->setValue(value);
-    pCharVolumeRead->notify();
+void BLEConfig::notifyNoteLiveValue(const char* value) {
+  if (pCharNoteLiveRead) {
+    pCharNoteLiveRead->setValue(value);
+    pCharNoteLiveRead->notify();
+  }
+}
+
+void BLEConfig::notifyExpressionRange(const char* value) {
+  if (pCharExpressionRangeRead) {
+    pCharExpressionRangeRead->setValue(value);
+    pCharExpressionRangeRead->notify();
+  }
+}
+
+void BLEConfig::notifyExpressionLiveValue(const char* value) {
+  if (pCharExpressionLiveRead) {
+    pCharExpressionLiveRead->setValue(value);
+    pCharExpressionLiveRead->notify();
   }
 }

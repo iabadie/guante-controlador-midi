@@ -83,14 +83,20 @@ void DeviceModes::onSelectionMode() {
 }
 
 void DeviceModes::onSetupMode() {
-  float rotation = motionCapture->calculateRotation();
   int* scalesPointer = memoryManager->getScales();
   String scalesStr = scalesToString(scalesPointer, 15);
-  String r = String(rotation, 2);
-  Serial.println("SCALES SENT: " + scalesStr);
-  bleConfig.notifyScalesRange(scalesStr.c_str());
-  bleConfig.notifyRotation(r.c_str());
-  delay(1000);
+  String noteRangeStr = String(memoryManager->getMinNoteRange(), 2) + " " + String(memoryManager->getMaxNoteRange(), 2);
+  String expressionRangeStr = String(memoryManager->getMinExpressionRange(), 2) + " " + String(memoryManager->getMaxExpressionRange(), 2);
+  String noteLiveStr = String(motionCapture->getAngleX(), 2);
+  String expressionLiveStr = String(motionCapture->getAngleY(), 2);
+
+  bleConfig.notifyScales(scalesStr.c_str());
+  bleConfig.notifyNoteRange(noteRangeStr.c_str());
+  bleConfig.notifyExpressionRange(expressionRangeStr.c_str());
+  bleConfig.notifyNoteLiveValue(noteLiveStr.c_str());
+  bleConfig.notifyExpressionLiveValue(expressionLiveStr.c_str());
+
+  delay(100);
 }
 
 void DeviceModes::onInstrumentMode() {

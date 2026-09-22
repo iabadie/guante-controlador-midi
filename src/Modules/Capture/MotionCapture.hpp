@@ -6,7 +6,6 @@ class MotionCapture : public IMotionCapture {
   public:
     MotionCapture();
     void initializeMotionCapture();
-    float calculateRotation();
     bool isShaking();
     bool isSustain();
     float getAngleX() override;

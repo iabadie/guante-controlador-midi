@@ -21,10 +21,8 @@ int SustainSelectorSensor::GetSensorValue() {
 
 int SustainSelectorSensor::GetSensorSection() {
   int value = GetSensorValue();
-  if (value >= HIGH_READ_VALUE || value <= LOW_READ_VALUE) {
-    return 0;
-  }
-  if (value < (LOW_READ_VALUE + (HIGH_READ_VALUE - LOW_READ_VALUE))) {
+  Serial.println("Sustain: " + String(value) + "  -  res: " + String(value < (LOW_READ_VALUE + 50 )));
+  if (value < 1050) {
     return 1;
   }
   return 0;

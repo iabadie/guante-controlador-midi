@@ -28,7 +28,8 @@ class ScalesController {
     int getCurrentScale();
     void checkCurrentScaleState();
     int getScaleNote(float receivedAngleData);
-    int getScaleNote(int receivedSensorSection1, int receivedSensorSection2);
+    int getScaleNote(int scale1SelectorActive, int scale2SelectorActive, int scale3SelectorActive, int noteSelectorSensor);
+    
     bool getSustainState();
     bool getScaleSwitchState();
     void updateVariables();

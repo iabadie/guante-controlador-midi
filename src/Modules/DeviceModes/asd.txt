@@ -1,0 +1,17 @@
+do3
+re3
+mi3
+fa3
+sol3
+
+la3
+la#3
+do4
+re4
+mi4
+
+fa4
+sol4
+la4
+la#4
+do5

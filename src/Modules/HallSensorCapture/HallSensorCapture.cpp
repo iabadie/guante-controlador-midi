@@ -1,15 +1,16 @@
 #include "HallSensorCapture.hpp"
 #include "Arduino.h"
+#include "../Utils/Ports.cpp"
 
 HallSensorCapture::HallSensorCapture(int readPort, int newId) {
   id = newId;
   switch (readPort)
   {
-  case HALL_PORT_32:
-  case HALL_PORT_33:
-  case HALL_PORT_34:
-  case HALL_PORT_35:
-  case HALL_PORT_36:
+  case I1_PORT:
+  case I2_PORT:
+  case I3_PORT:
+  case I4_PORT:
+
     selectedPort = readPort;
     break;
   default:

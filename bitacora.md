@@ -70,3 +70,13 @@ Me quedaría mejorar el feeling del guante y revisar las conexiones para que sea
 #### 29/04/2026
 
 Finalmente corregí los ultimos problemas en el esp respecto a enviar infomración (especialmente la del volumen) y la actualización de las variables en tiempo real una vez escrito en la ROM desde el setup (la app). Ajusté los elementos al guante pero sigo teniendo el problema de que los cables quedan un poco flojos y las mediciones no son muy fiables. Lo próximo es concentrarme en cerrar un diseño sencillo pero práctico para el guante y finalizar el informe.
+
+#### 28/06/2026
+
+Se implementó un nuevo módulo para incorporar un sensor hall con la intención de realizar pruebas para entneder como funcionaba y que tan ergonómico le resultaría a l usuario modificar parámetros con esto. Aún sigo explorando esta rama, pero a raíz de esto se ajustaron un gran número de clases, mejorando el código y haciendolo mas modular.
+Además se volvió al esquema de cambio de notas con el giroscopio, pero se están explorando alternativas que se sientan "naturales" para la selección de escalas y envío de notas.
+Al implementar nuevamnete un sensor touch, ahora con el único fin de decidir si enviar o no la nota marcada por el giro, se encontró esta acción realmente cómodoa. Por ende, una posible alternativa a las escalas podría ser no tener un selector de escalas, sino que los 3 dedos, con un respectivo sensor touch, tengan cada uno asignado una escala diferente. De esta forma, el usuario solo envía la nota marcada por el giroscopio, en la escala basada en el dedo que está enviando la señal de touch. A investigar esta nueva rama y potencialmente dejar el sensor hall para algo mas de expresividad y/o intensidad.
+
+Hubo un problema de latencia ya que el loop del esp estaba esperando 20ms y eso hacía que el touch para decidir si enviar info midi o no tuviera un delay suficientemente perceptible.
+Además de eso, el código del envío midi esaba enviando información mas rápido de lo que el buffer soportaba, por lo que se cortaba la conexión. Ahora agregué algunos guards para evitar la comunicación bluetooth a menos que haya un cambio real que requiera el envío de información y se eliminó tras esto, el delay del loop de 20ms dando como resultado un loop total de solo 2~3ms, imperceptible al oido, al menos en las pruebas. El delay y los errores del bluetooth quedaron así solucionados.
+

@@ -8,10 +8,17 @@ struct CCParameters
   int pitchBend = 0;
   int expresion = 0;
 };
+
+struct OPParameters
+{
+  int sendNote = 0;
+};
+
 struct MotionDataResult
 {
   int note;
   CCParameters ccParameters;
+  OPParameters opParameters;
 };
 
 #endif

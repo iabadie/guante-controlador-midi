@@ -10,6 +10,12 @@ const int NEW_NOTE_THRESHOLD = 5;
 const int SCALE_NOTES_AMOUNT = 5;
 const int MAX_SCALES_AMOUNT = 3;
 
+const int testScales[] = {
+    60, 62, 64, 65, 67,
+    69, 70, 72, 74, 76,
+    77, 79, 81, 82, 84
+};
+
 // live variables to clean detected signals
 int newNoteThresholdCount = 0;
 
@@ -94,22 +100,30 @@ int ScalesController::getScaleNote(float receivedAngleData) {
 /**
  * @brief Receive 3 different sensor values and determinate the closest to zero with exception of the -1 values. Returns the closest one.
  * 
- * @param receivedSensorSection1 Sensor 1 section read
- * @param receivedSensorSection2 Sensor 2 section read
- * @param receivedSensorSection3 Sensor 3 section read
+ * @param scale1SelectorActive Sensor 1 section read
+ * @param scale2SelectorActive Sensor 2 section read
+ * @param scale3SelectorActive Sensor 3 section read
+ * @param noteSelectorSensor Note
  * @return int 
  */
-int ScalesController::getScaleNote(int scaleSelectorSensor, int noteSelectorSensor) {
+int ScalesController::getScaleNote(int scale1SelectorActive, int scale2SelectorActive, int scale3SelectorActive, int noteSelectorSensor) {
   updateVariables();
-  if (scaleSelectorSensor == -1 || noteSelectorSensor == -1) {
+  if ((scale1SelectorActive + scale2SelectorActive + scale3SelectorActive == 0) || noteSelectorSensor == -1) {
     return -1;
   }
-  if (scaleSelectorSensor != -1) {
-    currentSelectedScale = scaleSelectorSensor;
+  if (scale1SelectorActive == 1) {
+    currentSelectedScale = 0;
+  }
+  if (scale2SelectorActive == 1) {
+    currentSelectedScale = 1;
+  }
+  if (scale3SelectorActive == 1) {
+    currentSelectedScale = 2;
   }
   if (noteSelectorSensor != -1) {
     currentCell = noteSelectorSensor;
   }
 
-  return scales[(currentSelectedScale * SCALE_NOTES_AMOUNT) + currentCell];
+  // return scales[(currentSelectedScale * SCALE_NOTES_AMOUNT) + currentCell];
+  return testScales[(currentSelectedScale * SCALE_NOTES_AMOUNT) + currentCell];
 }

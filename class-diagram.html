@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Diagrama de clases - Prototipo</title>
+<style>
+:root{--bg:#fff;--fg:#222;--box:#eef3fb;--bd:#3b5b92;--iface:#fff7e6;--ibd:#b07a1a;--other:#f1f1f1;--obd:#666;}
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;margin:24px;background:var(--bg);color:var(--fg)}
+h1{font-size:20px} svg{max-width:100%;height:auto}
+.ln{stroke:var(--fg);stroke-width:1.5}
+.box rect{fill:var(--box);stroke:var(--bd);stroke-width:1.5}
+.box.iface rect{fill:var(--iface);stroke:var(--ibd);stroke-dasharray:5 3}
+.box.struct rect,.box.enum rect{fill:var(--other);stroke:var(--obd)}
+.box text{font-size:12.5px;fill:var(--fg)}
+.legend text{font-size:12px;fill:var(--fg)}
+</style></head><body>
+<h1>Prototipo instrumento BLE MIDI — Diagrama de clases</h1>
+<svg viewBox="0 0 1540 600" width="1540" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" class="ln"/></marker>
+<marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11 Z" style="fill:var(--bg)" class="ln"/></marker>
+<marker id="diamond" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,5 L7,1 L13,5 L7,9 Z" style="fill:var(--fg)" class="ln"/></marker>
+</defs>
+<path d="M895.0,74 L895.0,110" fill="none" class="ln"/>
+<path d="M275.0,110 L1415.0,110" fill="none" class="ln"/>
+<path d="M275.0,110 L275.0,140" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M455.0,110 L455.0,140" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M635.0,110 L635.0,140" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M815.0,110 L815.0,140" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M995.0,110 L995.0,140" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M1235.0,110 L1235.0,140" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M1415.0,110 L1415.0,140" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M820,52.0 L95.0,52.0 L95.0,140" fill="none" class="ln" marker-start="url(#diamond)"/>
+<path d="M970,52.0 L1020,52.0" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M170,162.0 L200,162.0" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M455.0,184 L455.0,220" fill="none" class="ln" marker-end="url(#open)" stroke-dasharray="6 4"/>
+<path d="M455.0,264 L455.0,320" fill="none" class="ln" marker-start="url(#diamond)"/>
+<path d="M365.0,320 L545.0,320" fill="none" class="ln"/>
+<path d="M365.0,320 L365.0,360" fill="none" class="ln"/>
+<path d="M545.0,320 L545.0,360" fill="none" class="ln"/>
+<path d="M995.0,184 L995.0,202" fill="none" class="ln"/>
+<path d="M925.0,202 L1095.0,202" fill="none" class="ln"/>
+<path d="M925.0,202 L925.0,220" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M1095.0,202 L1095.0,220" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M815.0,184 L815.0,320 L765.0,320 L765.0,360" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M925.0,264 L925.0,320 L765.0,320" fill="none" class="ln"/>
+<path d="M635.0,184 L635.0,382.0 L690,382.0" fill="none" class="ln" marker-end="url(#tri)" stroke-dasharray="6 4"/>
+<path d="M1235.0,184 L1235.0,360" fill="none" class="ln" marker-end="url(#open)"/>
+<path d="M1415.0,184 L1415.0,320 L1235.0,320" fill="none" class="ln"/>
+<path d="M1095.0,264 L1095.0,320 L1235.0,320" fill="none" class="ln"/>
+<path d="M1235.0,404 L1235.0,450" fill="none" class="ln" marker-end="url(#tri)" stroke-dasharray="6 4"/>
+<path d="M1155.0,500 L1155.0,450 L1335.0,450" fill="none" class="ln" stroke-dasharray="6 4"/>
+<path d="M1335.0,450 L1335.0,500" fill="none" class="ln" stroke-dasharray="6 4"/>
+<g class="box class"><rect x="820" y="30" width="150" height="44" rx="4"/><text x="895.0" y="56.0" text-anchor="middle">DeviceModes</text></g>
+<g class="box enum"><rect x="1020" y="30" width="150" height="44" rx="4"/><text x="1095.0" y="56.0" text-anchor="middle">DeviceState</text></g>
+<g class="box class"><rect x="20" y="140" width="150" height="44" rx="4"/><text x="95.0" y="166.0" text-anchor="middle">BLEConfig</text></g>
+<g class="box class"><rect x="200" y="140" width="150" height="44" rx="4"/><text x="275.0" y="166.0" text-anchor="middle">InternalMemoryManager</text></g>
+<g class="box class"><rect x="380" y="140" width="150" height="44" rx="4"/><text x="455.0" y="166.0" text-anchor="middle">BleMidi</text></g>
+<g class="box class"><rect x="560" y="140" width="150" height="44" rx="4"/><text x="635.0" y="166.0" text-anchor="middle">MotionCapture</text></g>
+<g class="box class"><rect x="740" y="140" width="150" height="44" rx="4"/><text x="815.0" y="166.0" text-anchor="middle">ExpressionSelector</text></g>
+<g class="box class"><rect x="920" y="140" width="150" height="44" rx="4"/><text x="995.0" y="166.0" text-anchor="middle">ScaleNoteSelector</text></g>
+<g class="box class"><rect x="1160" y="140" width="150" height="44" rx="4"/><text x="1235.0" y="166.0" text-anchor="middle">SustainSelector</text></g>
+<g class="box class"><rect x="1340" y="140" width="150" height="44" rx="4"/><text x="1415.0" y="166.0" text-anchor="middle">SetupGestureSelector</text></g>
+<g class="box struct"><rect x="380" y="220" width="150" height="44" rx="4"/><text x="455.0" y="246.0" text-anchor="middle">MotionDataResult</text></g>
+<g class="box class"><rect x="850" y="220" width="150" height="44" rx="4"/><text x="925.0" y="246.0" text-anchor="middle">GyroNoteSelector</text></g>
+<g class="box class"><rect x="1020" y="220" width="150" height="44" rx="4"/><text x="1095.0" y="246.0" text-anchor="middle">ScaleSelector</text></g>
+<g class="box struct"><rect x="290" y="360" width="150" height="44" rx="4"/><text x="365.0" y="386.0" text-anchor="middle">CCParameters</text></g>
+<g class="box struct"><rect x="470" y="360" width="150" height="44" rx="4"/><text x="545.0" y="386.0" text-anchor="middle">OPParameters</text></g>
+<g class="box iface"><rect x="690" y="360" width="150" height="44" rx="4"/><text x="765.0" y="386.0" text-anchor="middle">IMotionCapture</text></g>
+<g class="box iface"><rect x="1160" y="360" width="150" height="44" rx="4"/><text x="1235.0" y="386.0" text-anchor="middle">ISensorCapture</text></g>
+<g class="box class"><rect x="1080" y="500" width="150" height="44" rx="4"/><text x="1155.0" y="526.0" text-anchor="middle">TouchSensorCapture</text></g>
+<g class="box class"><rect x="1260" y="500" width="150" height="44" rx="4"/><text x="1335.0" y="526.0" text-anchor="middle">HallSensorCapture</text></g>
+<g class="legend" transform="translate(20,530)">
+<line x1="0" y1="0" x2="50" y2="0" class="ln" marker-end="url(#open)"/><text x="60" y="4">usa / depende de</text>
+<line x1="0" y1="24" x2="50" y2="24" class="ln" stroke-dasharray="6 4" marker-end="url(#tri)"/><text x="60" y="28">implementa interfaz</text>
+<line x1="0" y1="48" x2="50" y2="48" class="ln" marker-start="url(#diamond)"/><text x="60" y="52">composición</text>
+</g>
+</svg>
+</body></html>

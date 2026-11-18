@@ -1,11 +1,36 @@
 #include "InternalMemoryManager.hpp"
 #include <EEPROM.h>
+#include <math.h>
 
-InternalMemoryManager::InternalMemoryManager() {}
+const float DEFAULT_MIN_NOTE_RANGE = 0;
+const float DEFAULT_MAX_NOTE_RANGE = 120;
+const float DEFAULT_MIN_EXPRESSION_RANGE = -15;
+const float DEFAULT_MAX_EXPRESSION_RANGE = 20;
+const int DEFAULT_SCALES[] = {
+  36, 38, 40, 41, 43,
+  45, 46, 48, 50, 52,
+  53, 55, 57, 58, 60
+};
+const size_t DEFAULT_SCALES_COUNT = sizeof(DEFAULT_SCALES) / sizeof(DEFAULT_SCALES[0]);
+
+InternalMemoryManager::InternalMemoryManager() {
+  for (int i = 0; i < SCALES_RANGE_SIZE; i++) {
+    scales[i] = -1;
+  }
+}
 
 void InternalMemoryManager::begin() {
   EEPROM.begin(EEPROM_SIZE);
   updateVariables();
+  writeDefaultsIfEmpty();
+}
+
+void InternalMemoryManager::writeDefaultsIfEmpty() {
+  if (isnan(minNoteRange)) writeMinNoteRange(DEFAULT_MIN_NOTE_RANGE);
+  if (isnan(maxNoteRange)) writeMaxNoteRange(DEFAULT_MAX_NOTE_RANGE);
+  if (isnan(minExpressionRange)) writeMinExpressionRange(DEFAULT_MIN_EXPRESSION_RANGE);
+  if (isnan(maxExpressionRange)) writeMaxExpressionRange(DEFAULT_MAX_EXPRESSION_RANGE);
+  if (scales[0] < 0) writeScalesRange(DEFAULT_SCALES, DEFAULT_SCALES_COUNT);
 }
 
 // Update method

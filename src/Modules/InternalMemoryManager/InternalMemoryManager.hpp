@@ -24,6 +24,8 @@ class InternalMemoryManager {
     float maxExpressionRange = 20;
     int scales[SCALES_RANGE_SIZE];
 
+    void writeDefaultsIfEmpty();
+
   public:
     InternalMemoryManager();
     void begin();

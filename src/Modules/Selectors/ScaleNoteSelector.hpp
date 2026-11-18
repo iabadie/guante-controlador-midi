@@ -12,6 +12,7 @@ class ScaleNoteSelector {
   private:
     GyroNoteSelector* gyroNoteSelector;
     ScaleSelector* scaleSelector;
+    int* scales = nullptr;
 
   public:
     ScaleNoteSelector(GyroNoteSelector& gyroNoteSelector, ScaleSelector& scaleSelector);
@@ -19,6 +20,8 @@ class ScaleNoteSelector {
     // Passthrough so DeviceModes can configure the note range without
     // needing to know about GyroNoteSelector directly.
     void SetNoteRange(float min, float max);
+
+    void SetScales(int* newScales);
 
     /**
      * @brief Returns the MIDI note for the currently active scale and note

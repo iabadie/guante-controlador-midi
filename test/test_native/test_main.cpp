@@ -260,6 +260,12 @@ void test_expression_selector_custom_range_changes_mapping(void) {
 // ScaleNoteSelector
 // ---------------------------------------------------------------------
 
+static int memoryScales[15] = {
+  36, 38, 40, 41, 43,
+  45, 46, 48, 50, 52,
+  53, 55, 57, 58, 60
+};
+
 void test_scale_note_selector_gate_closed_when_gyro_not_ready(void) {
   FakeMotionCapture motion;
   motion.angleX = 61;
@@ -268,6 +274,7 @@ void test_scale_note_selector_gate_closed_when_gyro_not_ready(void) {
   s1.value = 1;
   ScaleSelector scale(&s1, &s2, &s3);
   ScaleNoteSelector selector(gyro, scale);
+  selector.SetScales(memoryScales);
 
   fakearduino::setMillis(20);
   TEST_ASSERT_EQUAL_INT(-1, selector.GetNote());
@@ -281,12 +288,13 @@ void test_scale_note_selector_resolves_note_when_both_ready(void) {
   s1.value = 1; // scale index 0
   ScaleSelector scale(&s1, &s2, &s3);
   ScaleNoteSelector selector(gyro, scale);
+  selector.SetScales(memoryScales);
 
   fakearduino::setMillis(20);
   selector.GetNote(); // warm-up tick, gyro debounce still rejecting
 
   fakearduino::setMillis(40);
-  TEST_ASSERT_EQUAL_INT(62, selector.GetNote()); // scale 0, cell 1 -> testScales[1]
+  TEST_ASSERT_EQUAL_INT(62, selector.GetNote()); // scale 0, cell 1 -> memoryScales[1]
 
   fakearduino::setMillis(60);
   TEST_ASSERT_EQUAL_INT(62, selector.GetNote()); // stable
@@ -300,6 +308,7 @@ void test_scale_note_selector_gate_closed_when_no_finger_active(void) {
   s1.value = 1;
   ScaleSelector scale(&s1, &s2, &s3);
   ScaleNoteSelector selector(gyro, scale);
+  selector.SetScales(memoryScales);
 
   fakearduino::setMillis(20);
   selector.GetNote();
@@ -308,6 +317,39 @@ void test_scale_note_selector_gate_closed_when_no_finger_active(void) {
 
   fakearduino::setMillis(60);
   s1.value = 0; // finger released -> scale gate closes
+  TEST_ASSERT_EQUAL_INT(-1, selector.GetNote());
+}
+
+void test_scale_note_selector_returns_no_note_without_scales(void) {
+  FakeMotionCapture motion;
+  motion.angleX = 61;
+  GyroNoteSelector gyro(motion);
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1;
+  ScaleSelector scale(&s1, &s2, &s3);
+  ScaleNoteSelector selector(gyro, scale);
+
+  fakearduino::setMillis(20);
+  selector.GetNote();
+  fakearduino::setMillis(40);
+  TEST_ASSERT_EQUAL_INT(-1, selector.GetNote());
+}
+
+void test_scale_note_selector_returns_no_note_for_unset_memory_value(void) {
+  FakeMotionCapture motion;
+  motion.angleX = 61;
+  GyroNoteSelector gyro(motion);
+  FakeSensorCapture s1, s2, s3;
+  s1.value = 1;
+  ScaleSelector scale(&s1, &s2, &s3);
+  ScaleNoteSelector selector(gyro, scale);
+  int unsetScales[15];
+  for (int i = 0; i < 15; i++) unsetScales[i] = -1;
+  selector.SetScales(unsetScales);
+
+  fakearduino::setMillis(20);
+  selector.GetNote();
+  fakearduino::setMillis(40);
   TEST_ASSERT_EQUAL_INT(-1, selector.GetNote());
 }
 
@@ -351,6 +393,8 @@ int main(int argc, char **argv) {
   RUN_TEST(test_scale_note_selector_gate_closed_when_gyro_not_ready);
   RUN_TEST(test_scale_note_selector_resolves_note_when_both_ready);
   RUN_TEST(test_scale_note_selector_gate_closed_when_no_finger_active);
+  RUN_TEST(test_scale_note_selector_returns_no_note_without_scales);
+  RUN_TEST(test_scale_note_selector_returns_no_note_for_unset_memory_value);
 
   return UNITY_END();
 }

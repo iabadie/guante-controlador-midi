@@ -44,6 +44,7 @@ void DeviceModes::onSetupStart() {
 void DeviceModes::onInstrumentStart() {
   bleMidi->startBleMidiConection();
   memoryManager->updateVariables();
+  scaleNoteSelector->SetScales(memoryManager->getScales());
   scaleNoteSelector->SetNoteRange(memoryManager->getMinNoteRange(), memoryManager->getMaxNoteRange());
   expressionSelector->SetRange(memoryManager->getMinExpressionRange(), memoryManager->getMaxExpressionRange());
   currentState = DeviceState::Instrument;

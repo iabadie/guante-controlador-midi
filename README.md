@@ -1,12 +1,7 @@
-Notas:
+## Guante controlador MIDI - Hand Music Proto
 
-Conectar el dispositivo mediante bluetooth:
-- Configuración de audio MIDI y conectar el dispositivo cunado esté encendido
-- Abrir Garage Band para probar. También se puede hacer conectandolo al celular.
+Este repositorio incluye el código y un manual de instrucciones recrear un guante controlador MIDI por bluetooth, basado en captura de movimiento y sensores touch.
 
+El guante es capaz de reproducir una serie de escalas musicales, nota por nota, utilizando la rotación de la muñeca para seleccionar dichas notas y el contacto de los sensores touch para cambiar las escalas.
 
-
-
-
-TODO:
-- Revisar que el tiempo de conexión bluetooth no se corte.
+El código está escrito para ESP32-WROOM32. 

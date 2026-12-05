@@ -1,7 +1,12 @@
 #include "BleMidi.hpp"
 #include <BLEMidi.h>
+#include <Arduino.h>
 
 const int MIDI_CHANNEL = 0;
+const int NOTE_VELOCITY = 120;
+const int CC_EXPRESSION = 11;
+const int CC_ALL_SOUND_OFF = 120;
+const int CC_ALL_NOTES_OFF = 123;
 
 BleMidi::BleMidi() {
 
@@ -12,67 +17,92 @@ bool BleMidi::isConnected()
   return BLEMidiServer.isConnected();    
 }
 
-void turnOffNotes() {
-  BLEMidiServer.controlChange(MIDI_CHANNEL, 123, 0);
-}
-
 void BleMidi::startBleMidiConection()
 {
-  BLEMidiServer.begin(DEVICE_NAME);   
-  BLEMidiServer.setOnDisconnectCallback(turnOffNotes);
+  BLEMidiServer.begin(DEVICE_NAME);
 }
 
-static unsigned long lastMidiSend = 0;
-const unsigned long MIDI_INTERVAL_US = 5000; // 5ms
+void BleMidi::sendExpression(int value, unsigned long nowMs) {
+  BLEMidiServer.controlChange(MIDI_CHANNEL, CC_EXPRESSION, value);
+  lastExpression = value;
+  expressionSent = true;
+  lastExpressionMs = nowMs;
+}
+
+void BleMidi::startNote(int note, int expression, unsigned long nowMs) {
+  if (activeNote != -1) {
+    BLEMidiServer.noteOff(MIDI_CHANNEL, activeNote, NOTE_VELOCITY);
+  }
+  if (!expressionSent || expression != lastExpression) {
+    sendExpression(expression, nowMs);
+  }
+  BLEMidiServer.noteOn(MIDI_CHANNEL, note, NOTE_VELOCITY);
+  activeNote = note;
+  cleanupPending = false;
+}
+
+void BleMidi::stopNote(unsigned long nowMs) {
+  if (activeNote == -1) return;
+  BLEMidiServer.noteOff(MIDI_CHANNEL, activeNote, NOTE_VELOCITY);
+  lastStoppedNote = activeNote;
+  activeNote = -1;
+  cleanupPending = true;
+  silenceSinceMs = nowMs;
+}
+
+void BleMidi::resetState() {
+  activeNote = -1;
+  noteTicked = false;
+  expressionSent = false;
+  lastExpression = -1;
+  cleanupPending = false;
+  lastStoppedNote = -1;
+}
+
+void BleMidi::onConnected() {
+  BLEMidiServer.controlChange(MIDI_CHANNEL, CC_ALL_SOUND_OFF, 0);
+  BLEMidiServer.controlChange(MIDI_CHANNEL, CC_ALL_NOTES_OFF, 0);
+  resetState();
+}
 
 void BleMidi::sendNote(MotionDataResult motionData) {
-  if (!BLEMidiServer.isConnected()) return;
-  static unsigned long lastMidiSend = 0;
-  const unsigned long MIDI_INTERVAL_US = 5000; // 5ms
-
-  if (micros() - lastMidiSend < MIDI_INTERVAL_US) {
-      return;
+  bool connected = BLEMidiServer.isConnected();
+  if (connected != wasConnected) {
+    wasConnected = connected;
+    if (connected) onConnected();
+    else resetState();
   }
+  if (!connected) return;
 
-  // Expression (CC 11, 0-127) is independent of note changes: send it
-  // whenever it moves, even if the note stays the same.
-  static int lastExpressionSent = -1;
+  unsigned long nowMs = millis();
+
   int expression = constrain(motionData.ccParameters.expresion, 0, 127);
-  if (expression != lastExpressionSent) {
-    BLEMidiServer.controlChange(MIDI_CHANNEL, 11, expression);
-    lastExpressionSent = expression;
-    lastMidiSend = micros();
+  if ((!expressionSent || expression != lastExpression) &&
+      (!expressionSent || nowMs - lastExpressionMs >= EXPRESSION_INTERVAL_MS)) {
+    sendExpression(expression, nowMs);
   }
 
-  if (motionData.note == lastDataSent.note && motionData.opParameters.sendNote == lastDataSent.opParameters.sendNote) {
-      return;
-  }
-  lastMidiSend = micros();
+  if (noteTicked && nowMs - lastNoteMs < NOTE_INTERVAL_MS) return;
+  noteTicked = true;
+  lastNoteMs = nowMs;
 
-  // if (abs(lastDataSent.ccParameters.volume - motionData.ccParameters.volume) > 3) {
-  //   BLEMidiServer.controlChange(MIDI_CHANNEL, 11, motionData.ccParameters.volume);
-  // }
+  bool wantNote = motionData.opParameters.sendNote && motionData.note >= 0 && motionData.note <= 127;
 
-  // Sustain comparisons
   if (motionData.ccParameters.sustain) {
-    if (!lastDataSent.ccParameters.sustain && motionData.note != -1) {
-      lastDataSent = motionData;
-      BLEMidiServer.noteOn(MIDI_CHANNEL, motionData.note, 120);
-      // Serial.println("Note Code sent: " + String(motionData.note));
+    if (activeNote == -1 && wantNote) {
+      startNote(motionData.note, expression, nowMs);
     }
-    return;
+  } else if (wantNote) {
+    if (motionData.note != activeNote) {
+      startNote(motionData.note, expression, nowMs);
+    }
+  } else {
+    stopNote(nowMs);
   }
 
-  // if no sustain send note changes
-  // Serial.println("COMP: " + String(lastDataSent.note) + " " + String(motionData.note));
-  if (motionData.opParameters.sendNote) {
-    if (motionData.note != lastDataSent.note || motionData.opParameters.sendNote != lastDataSent.opParameters.sendNote) {
-      BLEMidiServer.noteOff(MIDI_CHANNEL, lastDataSent.note, 120);
-      BLEMidiServer.noteOn(MIDI_CHANNEL, motionData.note, 120);
-    }
-    // Serial.println("Note Code sent: " + String(motionData.note));
-  } else {
-    BLEMidiServer.noteOff(MIDI_CHANNEL, lastDataSent.note, 120);
-  };
-  lastDataSent = motionData;
+  if (activeNote == -1 && cleanupPending && nowMs - silenceSinceMs >= SILENCE_CLEANUP_MS) {
+    BLEMidiServer.noteOff(MIDI_CHANNEL, lastStoppedNote, NOTE_VELOCITY);
+    BLEMidiServer.controlChange(MIDI_CHANNEL, CC_ALL_NOTES_OFF, 0);
+    cleanupPending = false;
+  }
 }

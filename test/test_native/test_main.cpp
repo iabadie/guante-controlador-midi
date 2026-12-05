@@ -1,3 +1,4 @@
+#include <BLEMidi.h>
 #include <unity.h>
 #include "Arduino.h"
 #include "fakes.hpp"
@@ -10,6 +11,7 @@
 #include "Modules/Selectors/GyroNoteSelector.hpp"
 #include "Modules/Selectors/ExpressionSelector.hpp"
 #include "Modules/Selectors/ScaleNoteSelector.hpp"
+#include "Modules/BleMidi/BleMidi.hpp"
 
 void setUp(void) {
   fakearduino::resetAll();
@@ -353,6 +355,123 @@ void test_scale_note_selector_returns_no_note_for_unset_memory_value(void) {
   TEST_ASSERT_EQUAL_INT(-1, selector.GetNote());
 }
 
+static void upd(BleMidi& e, const MotionDataResult& d, unsigned long t);
+
+static MotionDataResult midiData(int note, bool sustain = false, int expression = 0) {
+  MotionDataResult d;
+  d.note = note;
+  d.opParameters.sendNote = note != -1;
+  d.ccParameters.sustain = sustain;
+  d.ccParameters.expresion = expression;
+  return d;
+}
+
+static void upd(BleMidi& e, const MotionDataResult& d, unsigned long t) {
+  fakearduino::setMillis(t);
+  e.sendNote(d);
+}
+
+void test_blemidi_sustain_entered_while_note_playing_does_not_leak_note(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  unsigned long t = 0;
+  upd(e, midiData(60), t += 10);
+  upd(e, midiData(60, true), t += 10);
+  upd(e, midiData(62, true), t += 10);
+  upd(e, midiData(-1), t += 10);
+  TEST_ASSERT_EQUAL_INT(0, BLEMidiServer.soundingCount());
+  TEST_ASSERT_EQUAL_INT(-1, e.getActiveNote());
+}
+
+void test_blemidi_sustain_holds_current_note_while_tilting(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  unsigned long t = 0;
+  upd(e, midiData(60), t += 10);
+  upd(e, midiData(62, true), t += 10);
+  TEST_ASSERT_EQUAL_INT(60, e.getActiveNote());
+  TEST_ASSERT_EQUAL_INT(0, BLEMidiServer.count("on62"));
+}
+
+void test_blemidi_never_sends_invalid_note_number(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  unsigned long t = 0;
+  upd(e, midiData(60), t += 10);
+  upd(e, midiData(-1), t += 10);
+  upd(e, midiData(64), t += 10);
+  for (auto& m : BLEMidiServer.log) TEST_ASSERT_FALSE(m.find("-1") != std::string::npos);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count("off60"));
+}
+
+void test_blemidi_note_change_turns_previous_note_off(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  unsigned long t = 0;
+  upd(e, midiData(60), t += 10);
+  upd(e, midiData(62), t += 10);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count("off60"));
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.soundingCount());
+}
+
+void test_blemidi_sustain_release_without_note_turns_note_off(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  unsigned long t = 0;
+  upd(e, midiData(60, true), t += 10);
+  upd(e, midiData(-1), t += 10);
+  TEST_ASSERT_EQUAL_INT(0, BLEMidiServer.soundingCount());
+}
+
+void test_blemidi_silence_cleanup_resends_note_off_and_all_notes_off(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  unsigned long t = 0;
+  upd(e, midiData(60), t += 10);
+  upd(e, midiData(-1), t += 10);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count("off60"));
+  upd(e, midiData(-1), t += 100);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count("cc123=0"));
+  upd(e, midiData(-1), t += 250);
+  TEST_ASSERT_EQUAL_INT(2, BLEMidiServer.count("off60"));
+  TEST_ASSERT_EQUAL_INT(2, BLEMidiServer.count("cc123=0"));
+  upd(e, midiData(-1), t += 500);
+  TEST_ASSERT_EQUAL_INT(2, BLEMidiServer.count("cc123=0"));
+}
+
+void test_blemidi_expression_rate_limited_to_10ms_and_final_value_arrives(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  upd(e, midiData(-1, false, 10), 0);
+  upd(e, midiData(-1, false, 20), 4);
+  upd(e, midiData(-1, false, 30), 8);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count("cc11=10"));
+  TEST_ASSERT_EQUAL_INT(0, BLEMidiServer.count("cc11=30"));
+  upd(e, midiData(-1, false, 30), 10);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count("cc11=30"));
+  TEST_ASSERT_EQUAL_INT(0, BLEMidiServer.count("cc11=20"));
+}
+
+void test_blemidi_note_attack_carries_current_expression_immediately(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  upd(e, midiData(-1, false, 10), 0);
+  upd(e, midiData(60, false, 90), 6);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count("cc11=90"));
+  size_t cc = 0, on = 0;
+  for (size_t i = 0; i < BLEMidiServer.log.size(); i++) {
+    if (BLEMidiServer.log[i] == "cc11=90") cc = i;
+    if (BLEMidiServer.log[i] == "on60") on = i;
+  }
+  TEST_ASSERT_TRUE(cc < on);
+}
+
+void test_blemidi_connection_loss_resets_state_and_reconnect_cleans_receiver(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  upd(e, midiData(60), 10);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count("cc120=0"));
+  BLEMidiServer.connected = false;
+  upd(e, midiData(60), 20);
+  TEST_ASSERT_EQUAL_INT(-1, e.getActiveNote());
+  BLEMidiServer.connected = true;
+  upd(e, midiData(60), 30);
+  TEST_ASSERT_EQUAL_INT(2, BLEMidiServer.count("cc120=0"));
+  TEST_ASSERT_EQUAL_INT(2, BLEMidiServer.count("cc123=0"));
+  TEST_ASSERT_EQUAL_INT(2, BLEMidiServer.count("on60"));
+}
+
 int main(int argc, char **argv) {
   UNITY_BEGIN();
 
@@ -395,6 +514,15 @@ int main(int argc, char **argv) {
   RUN_TEST(test_scale_note_selector_gate_closed_when_no_finger_active);
   RUN_TEST(test_scale_note_selector_returns_no_note_without_scales);
   RUN_TEST(test_scale_note_selector_returns_no_note_for_unset_memory_value);
+  RUN_TEST(test_blemidi_sustain_entered_while_note_playing_does_not_leak_note);
+  RUN_TEST(test_blemidi_sustain_holds_current_note_while_tilting);
+  RUN_TEST(test_blemidi_never_sends_invalid_note_number);
+  RUN_TEST(test_blemidi_note_change_turns_previous_note_off);
+  RUN_TEST(test_blemidi_sustain_release_without_note_turns_note_off);
+  RUN_TEST(test_blemidi_silence_cleanup_resends_note_off_and_all_notes_off);
+  RUN_TEST(test_blemidi_expression_rate_limited_to_10ms_and_final_value_arrives);
+  RUN_TEST(test_blemidi_note_attack_carries_current_expression_immediately);
+  RUN_TEST(test_blemidi_connection_loss_resets_state_and_reconnect_cleans_receiver);
 
   return UNITY_END();
 }

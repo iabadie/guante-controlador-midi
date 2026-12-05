@@ -30,7 +30,21 @@ void BleMidi::sendNote(MotionDataResult motionData) {
   static unsigned long lastMidiSend = 0;
   const unsigned long MIDI_INTERVAL_US = 5000; // 5ms
 
-  if (micros() - lastMidiSend < MIDI_INTERVAL_US || (motionData.note == lastDataSent.note && motionData.opParameters.sendNote == lastDataSent.opParameters.sendNote)) {
+  if (micros() - lastMidiSend < MIDI_INTERVAL_US) {
+      return;
+  }
+
+  // Expression (CC 11, 0-127) is independent of note changes: send it
+  // whenever it moves, even if the note stays the same.
+  static int lastExpressionSent = -1;
+  int expression = constrain(motionData.ccParameters.expresion, 0, 127);
+  if (expression != lastExpressionSent) {
+    BLEMidiServer.controlChange(MIDI_CHANNEL, 11, expression);
+    lastExpressionSent = expression;
+    lastMidiSend = micros();
+  }
+
+  if (motionData.note == lastDataSent.note && motionData.opParameters.sendNote == lastDataSent.opParameters.sendNote) {
       return;
   }
   lastMidiSend = micros();
@@ -38,9 +52,6 @@ void BleMidi::sendNote(MotionDataResult motionData) {
   // if (abs(lastDataSent.ccParameters.volume - motionData.ccParameters.volume) > 3) {
   //   BLEMidiServer.controlChange(MIDI_CHANNEL, 11, motionData.ccParameters.volume);
   // }
-
-  // Expression is always sent.
-  // BLEMidiServer.controlChange(MIDI_CHANNEL, 11, motionData.ccParameters.expresion);
 
   // Sustain comparisons
   if (motionData.ccParameters.sustain) {

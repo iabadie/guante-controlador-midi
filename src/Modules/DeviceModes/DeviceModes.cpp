@@ -114,7 +114,7 @@ void DeviceModes::onInstrumentMode() {
   // Expressiveness
   oppParameters.sendNote = sendNote;
   ccParameters.sustain = sustainSelector->IsSustainActive();
-  ccParameters.expresion = constrain(map(expressionBend, 0, 127, 8192, 10000), 8192, 10000);
+  ccParameters.expresion = expressionBend;
   MotionDataResult motionData = {
     scaleNote,
     ccParameters,

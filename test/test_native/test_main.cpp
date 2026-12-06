@@ -433,26 +433,62 @@ void test_blemidi_silence_cleanup_resends_note_off_and_all_notes_off(void) {
   TEST_ASSERT_EQUAL_INT(2, BLEMidiServer.count("cc123=0"));
 }
 
+static std::string cc11(int value) { return "cc11=" + std::to_string(value); }
+
+void test_blemidi_expression_not_sent_while_silent(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  unsigned long t = 0;
+  upd(e, midiData(-1, false, 10), t += 10);
+  upd(e, midiData(-1, false, 100), t += 10);
+  upd(e, midiData(-1, false, 20), t += 10);
+  for (auto& m : BLEMidiServer.log) TEST_ASSERT_FALSE(m.rfind("cc11=", 0) == 0);
+}
+
+void test_blemidi_expression_never_mutes_volume(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  upd(e, midiData(60, false, 0), 10);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count(cc11(BleMidi::EXPRESSION_CC_FLOOR)));
+  TEST_ASSERT_EQUAL_INT(BleMidi::VELOCITY_FLOOR, BLEMidiServer.lastNoteOnVelocity);
+}
+
+void test_blemidi_expression_full_scale_reaches_127(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  upd(e, midiData(60, false, 127), 10);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count(cc11(127)));
+  TEST_ASSERT_EQUAL_INT(127, BLEMidiServer.lastNoteOnVelocity);
+}
+
 void test_blemidi_expression_rate_limited_to_10ms_and_final_value_arrives(void) {
   BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
-  upd(e, midiData(-1, false, 10), 0);
-  upd(e, midiData(-1, false, 20), 4);
-  upd(e, midiData(-1, false, 30), 8);
-  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count("cc11=10"));
-  TEST_ASSERT_EQUAL_INT(0, BLEMidiServer.count("cc11=30"));
-  upd(e, midiData(-1, false, 30), 10);
-  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count("cc11=30"));
-  TEST_ASSERT_EQUAL_INT(0, BLEMidiServer.count("cc11=20"));
+  upd(e, midiData(60, false, 0), 0);
+  upd(e, midiData(60, false, 60), 4);
+  upd(e, midiData(60, false, 100), 8);
+  TEST_ASSERT_EQUAL_INT(0, BLEMidiServer.count(cc11(32 + (100 * 95) / 127)));
+  upd(e, midiData(60, false, 100), 10);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count(cc11(32 + (100 * 95) / 127)));
+  TEST_ASSERT_EQUAL_INT(0, BLEMidiServer.count(cc11(32 + (60 * 95) / 127)));
+}
+
+void test_blemidi_expression_ignores_changes_below_min_step(void) {
+  BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
+  upd(e, midiData(60, false, 64), 0);
+  int sentBefore = 0;
+  for (auto& m : BLEMidiServer.log) if (m.rfind("cc11=", 0) == 0) sentBefore++;
+  upd(e, midiData(60, false, 65), 20);
+  upd(e, midiData(60, false, 66), 40);
+  int sentAfter = 0;
+  for (auto& m : BLEMidiServer.log) if (m.rfind("cc11=", 0) == 0) sentAfter++;
+  TEST_ASSERT_EQUAL_INT(sentBefore, sentAfter);
 }
 
 void test_blemidi_note_attack_carries_current_expression_immediately(void) {
   BleMidi e; BLEMidiServer.reset(); BLEMidiServer.connected = true;
-  upd(e, midiData(-1, false, 10), 0);
   upd(e, midiData(60, false, 90), 6);
-  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count("cc11=90"));
+  std::string expected = cc11(32 + (90 * 95) / 127);
+  TEST_ASSERT_EQUAL_INT(1, BLEMidiServer.count(expected));
   size_t cc = 0, on = 0;
   for (size_t i = 0; i < BLEMidiServer.log.size(); i++) {
-    if (BLEMidiServer.log[i] == "cc11=90") cc = i;
+    if (BLEMidiServer.log[i] == expected) cc = i;
     if (BLEMidiServer.log[i] == "on60") on = i;
   }
   TEST_ASSERT_TRUE(cc < on);
@@ -520,7 +556,11 @@ int main(int argc, char **argv) {
   RUN_TEST(test_blemidi_note_change_turns_previous_note_off);
   RUN_TEST(test_blemidi_sustain_release_without_note_turns_note_off);
   RUN_TEST(test_blemidi_silence_cleanup_resends_note_off_and_all_notes_off);
+  RUN_TEST(test_blemidi_expression_not_sent_while_silent);
+  RUN_TEST(test_blemidi_expression_never_mutes_volume);
+  RUN_TEST(test_blemidi_expression_full_scale_reaches_127);
   RUN_TEST(test_blemidi_expression_rate_limited_to_10ms_and_final_value_arrives);
+  RUN_TEST(test_blemidi_expression_ignores_changes_below_min_step);
   RUN_TEST(test_blemidi_note_attack_carries_current_expression_immediately);
   RUN_TEST(test_blemidi_connection_loss_resets_state_and_reconnect_cleans_receiver);
 

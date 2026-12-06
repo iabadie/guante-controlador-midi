@@ -4,10 +4,15 @@
 
 class BleMidi
 {
-  private:
+  public:
     static const unsigned long NOTE_INTERVAL_MS = 5;
     static const unsigned long EXPRESSION_INTERVAL_MS = 10;
     static const unsigned long SILENCE_CLEANUP_MS = 300;
+    static const int EXPRESSION_MIN_STEP = 3;
+    static const int EXPRESSION_CC_FLOOR = 32;
+    static const int VELOCITY_FLOOR = 40;
+
+  private:
 
     char* DEVICE_NAME = "BLE Instrument Test";
 

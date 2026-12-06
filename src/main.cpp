@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <esp_system.h>
 #include "Modules/BleMidi/BleMidi.hpp"
 #include "Modules/DeviceModes/DeviceModes.hpp"
 #include "Modules/Capture/MotionCapture.hpp"
@@ -37,6 +38,7 @@ InternalMemoryManager internalMemoryManager = InternalMemoryManager();
 
 void setup() {
   Serial.begin(115200);
+  Serial.println("[BOOT] reset reason=" + String((int)esp_reset_reason()) + " (1=poweron 3=sw 4=panic 5/6/7=watchdog 9=brownout)");
   internalMemoryManager.begin();
   deviceModes.begin(motionCapture, expressionSelector, sustainSelector, scaleNoteSelector, setupGestureSelector, internalMemoryManager, blemidi);
 }
